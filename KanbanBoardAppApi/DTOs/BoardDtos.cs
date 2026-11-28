@@ -38,3 +38,10 @@ public record BoardDetailResponse
     DateTime CreatedAt,
     IReadOnlyList<ColumnResponse> Columns
 );
+
+public record PaginatedBoardsResponse
+(
+    IReadOnlyList<BoardSummaryResponse> Items,
+    Guid? NextCursor,
+    bool HasMore
+);
