@@ -28,15 +28,33 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
             .AsNoTracking()
             .Where(b => b.UserId == userId);
 
-        // Get boards with an ID less than the ID of the last board the user has seen
+        // Check if ID of last previously seen board is provided
         if (cursor.HasValue)
         {
-            query = query.Where(b => b.Id.CompareTo(cursor.Value) < 0);
+            // Get creation time of last previously seen board
+            var cursorCreatedAt = await db.Boards
+                .AsNoTracking()
+                .Where(b => b.Id == cursor.Value && b.UserId == userId)
+                .Select(b => (DateTime?)b.CreatedAt)
+                .FirstOrDefaultAsync();
+
+            // Invalid cursor was provided
+            if (cursorCreatedAt is null)
+            {
+                return BadRequest("Invalid cursor.");
+            }
+
+            // Get boards created before the last previously seen board
+            query = query.Where(b =>
+                b.CreatedAt < cursorCreatedAt.Value ||
+                (b.CreatedAt == cursorCreatedAt.Value && b.Id.CompareTo(cursor.Value) < 0)
+            );
         }
 
         // Get all needed boards along with 1 extra
         var boards = await query
-            .OrderByDescending(b => b.Id)
+            .OrderByDescending(b => b.CreatedAt)
+            .ThenByDescending(b => b.Id)
             .Take(limit + 1)
             .Select(b => new BoardSummaryResponse(
                     b.Id,
