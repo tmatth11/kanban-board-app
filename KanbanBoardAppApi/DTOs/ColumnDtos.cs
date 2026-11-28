@@ -33,5 +33,5 @@ public record ColumnResponse
     string Name,
     ColumnColor Color,
     double Position,
-    IReadOnlyList<BoardTaskResponse> BoardTasks
+    IReadOnlyList<BoardTaskSummaryResponse> BoardTasks
 );

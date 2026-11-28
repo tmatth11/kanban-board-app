@@ -35,7 +35,17 @@ public record MoveBoardTaskRequest
     double NewPosition
 );
 
-public record BoardTaskResponse
+public record BoardTaskSummaryResponse
+(
+    Guid Id,
+    Guid ColumnId,
+    string Title,
+    double Position,
+    int CompletedSubtasksCount,
+    int TotalSubtasksCount
+);
+
+public record BoardTaskDetailResponse
 (
     Guid Id,
     Guid ColumnId,
