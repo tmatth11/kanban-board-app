@@ -61,4 +61,51 @@ public class ColumnController(ApplicationDbContext db) : ControllerBase
 
         return Created($"/api/Column/{column.Id}", response);
     }
+
+    // PUT: api/Column/{id}
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<ColumnResponse>> UpdateColumn(Guid id, UpdateColumnRequest request)
+    {
+        var userId = User.GetUserId();
+
+        // Check if column exists
+        var column = await db.Columns
+            .FirstOrDefaultAsync(c => c.Id == id && c.Board.UserId == userId);
+
+        if (column is null)
+        {
+            return NotFound();
+        }
+
+        // Modify column properties if changed
+        column.Name = request.Name.Trim();
+        column.Color = request.Color;
+
+        await db.SaveChangesAsync();
+
+        // Assemble column response object
+        var response = await db.Columns
+            .AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new ColumnResponse(
+                c.Id,
+                c.Name,
+                c.Color,
+                c.Position,
+                c.BoardTasks
+                    .OrderBy(t => t.Position)
+                    .Select(t => new BoardTaskSummaryResponse(
+                        t.Id,
+                        t.ColumnId,
+                        t.Title,
+                        t.Position,
+                        t.Subtasks.Count(s => s.IsCompleted),
+                        t.Subtasks.Count
+                    ))
+                    .ToList()
+            ))
+            .FirstAsync();
+
+        return Ok(response);
+    }
 }
