@@ -130,4 +130,26 @@ public class ColumnController(ApplicationDbContext db) : ControllerBase
 
         return NoContent();
     }
+
+    // DELETE: api/Column/{id}
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteColumn(Guid id)
+    {
+        var userId = User.GetUserId();
+
+        // Retrieve column
+        var column = await db.Columns
+            .FirstOrDefaultAsync(c => c.Id == id && c.Board.UserId == userId);
+
+        if (column is null)
+        {
+            return NotFound();
+        }
+
+        // Remove column from database
+        db.Columns.Remove(column);
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
