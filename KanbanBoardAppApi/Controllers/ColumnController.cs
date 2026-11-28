@@ -108,4 +108,26 @@ public class ColumnController(ApplicationDbContext db) : ControllerBase
 
         return Ok(response);
     }
+
+    // PATCH: api/Column/{id}/move
+    [HttpPatch("{id:guid}/move")]
+    public async Task<IActionResult> MoveColumn(Guid id, MoveColumnRequest request)
+    {
+        var userId = User.GetUserId();
+
+        // Check if column exists
+        var column = await db.Columns
+            .FirstOrDefaultAsync(c => c.Id == id && c.Board.UserId == userId);
+
+        if (column is null)
+        {
+            return NotFound();
+        }
+
+        // Modify column position if provided
+        column.Position = request.NewPosition!.Value;
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
