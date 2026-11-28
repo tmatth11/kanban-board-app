@@ -2,8 +2,18 @@
 
 namespace KanbanBoardAppApi.DTOs;
 
+public record CreateInitialSubtaskRequest
+(
+    [Required(ErrorMessage = "Subtask name is required.")]
+    [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+    string Name
+);
+
 public record CreateBoardTaskRequest
 (
+    [Required(ErrorMessage = "Column ID is required.")]
+    Guid? ColumnId,
+
     [Required(ErrorMessage = "Board task title is required.")]
     [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
     string Title,
@@ -11,7 +21,7 @@ public record CreateBoardTaskRequest
     [StringLength(5000, ErrorMessage = "Board task description must not exceed 5000 characters.")]
     string? Description,
 
-    IReadOnlyList<string>? Subtasks
+    IReadOnlyList<CreateInitialSubtaskRequest>? Subtasks
 );
 
 public record UpdateBoardTaskRequest
