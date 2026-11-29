@@ -73,7 +73,6 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
 
         subtask.Name = request.Name.Trim();
         subtask.IsCompleted = request.IsCompleted;
-        subtask.Position = request.Position!.Value;
 
         await db.SaveChangesAsync();
 
@@ -88,7 +87,7 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
         return Ok(response);
     }
 
-    // PATCH: /api/Subtask/{id}/toggle
+    // PATCH: api/Subtask/{id}/toggle
     [HttpPatch("{id:guid}/toggle")]
     public async Task<ActionResult<SubtaskResponse>> ToggleSubtask(Guid id)
     {
@@ -115,5 +114,24 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
         );
 
         return Ok(response);
+    }
+
+    // PATCH: api/Subtask/{id}/move
+    [HttpPatch("{id:guid}/move")]
+    public async Task<IActionResult> MoveSubtask(Guid id, MoveSubtaskRequest request)
+    {
+        var userId = User.GetUserId();
+        var subtask = await db.Subtasks
+            .FirstOrDefaultAsync(s => s.Id == id && s.BoardTask.Column.Board.UserId == userId);
+
+        if (subtask is null)
+        {
+            return NotFound();
+        }
+
+        subtask.Position = request.NewPosition!.Value;
+        await db.SaveChangesAsync();
+
+        return NoContent();
     }
 }
