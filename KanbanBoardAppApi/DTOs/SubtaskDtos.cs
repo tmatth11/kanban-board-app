@@ -4,6 +4,9 @@ namespace KanbanBoardAppApi.DTOs;
 
 public record CreateSubtaskRequest
 (
+    [Required(ErrorMessage = "Board task ID is required.")]
+    Guid? BoardTaskId,
+
     [Required(ErrorMessage = "Subtask name is required.")]
     [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
     string Name
@@ -17,7 +20,8 @@ public record UpdateSubtaskRequest
 
     bool IsCompleted,
 
-    double Position
+    [Required(ErrorMessage = "Subtask position is required.")]
+    double? Position
 );
 
 public record SubtaskResponse
