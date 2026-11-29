@@ -87,4 +87,33 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
 
         return Ok(response);
     }
+
+    // PATCH: /api/Subtask/{id}/toggle
+    [HttpPatch("{id:guid}/toggle")]
+    public async Task<ActionResult<SubtaskResponse>> ToggleSubtask(Guid id)
+    {
+        var userId = User.GetUserId();
+        var subtask = await db.Subtasks
+            .FirstOrDefaultAsync(s => s.Id == id && s.BoardTask.Column.Board.UserId == userId);
+
+        if (subtask is null)
+        {
+            return NotFound();
+        }
+
+        subtask.IsCompleted = !subtask.IsCompleted;
+        await db.SaveChangesAsync();
+
+        await db.SaveChangesAsync();
+
+        var response = new SubtaskResponse(
+            subtask.Id,
+            subtask.BoardTaskId,
+            subtask.Name,
+            subtask.IsCompleted,
+            subtask.Position
+        );
+
+        return Ok(response);
+    }
 }
