@@ -6,9 +6,10 @@ namespace KanbanBoardAppApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class AuthController(UserManager<IdentityUser> userManager) : ControllerBase
 {
-    [Authorize]
+    // POST: api/Auth/logut
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
@@ -21,5 +22,22 @@ public class AuthController(UserManager<IdentityUser> userManager) : ControllerB
         await userManager.UpdateSecurityStampAsync(user);
 
         return NoContent();
+    }
+
+    // GET: api/Auth/me
+    [HttpGet("me")]
+    public async Task<IActionResult> GetCurrentUser()
+    {
+        var user = await userManager.GetUserAsync(User);
+
+        if (user is null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok(new
+        {
+            user.Id
+        });
     }
 }
