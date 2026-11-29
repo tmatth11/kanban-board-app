@@ -192,4 +192,26 @@ public class BoardTaskController(ApplicationDbContext db) : ControllerBase
 
         return NoContent();
     }
+
+    // DELETE: api/BoardTask/{id}
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteBoardTask(Guid id)
+    {
+        var userId = User.GetUserId();
+
+        // Retrieve task
+        var task = await db.BoardTasks
+            .FirstOrDefaultAsync(t => t.Id == id && t.Column.Board.UserId == userId);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        // Remove board task from database
+        db.BoardTasks.Remove(task);
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
