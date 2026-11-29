@@ -57,4 +57,34 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
 
         return Created($"/api/Subtask/{subtask.Id}", response);
     }
+
+    // PUT: api/Subtask/{id}
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<SubtaskResponse>> UpdateSubtask(Guid id, UpdateSubtaskRequest request)
+    {
+        var userId = User.GetUserId();
+        var subtask = await db.Subtasks
+            .FirstOrDefaultAsync(s => s.Id == id && s.BoardTask.Column.Board.UserId == userId);
+
+        if (subtask is null)
+        {
+            return NotFound();
+        }
+
+        subtask.Name = request.Name.Trim();
+        subtask.IsCompleted = request.IsCompleted;
+        subtask.Position = request.Position!.Value;
+
+        await db.SaveChangesAsync();
+
+        var response = new SubtaskResponse(
+            subtask.Id,
+            subtask.BoardTaskId,
+            subtask.Name,
+            subtask.IsCompleted,
+            subtask.Position
+        );
+
+        return Ok(response);
+    }
 }
