@@ -40,9 +40,10 @@ public record UpdateBoardTaskRequest
 public record MoveBoardTaskRequest
 (
     [Required(ErrorMessage = "Target column ID is required.")]
-    Guid TargetColumnId,
+    Guid? TargetColumnId,
 
-    double NewPosition
+    [Required(ErrorMessage = "New position is required.")]
+    double? NewPosition
 );
 
 public record BoardTaskSummaryResponse

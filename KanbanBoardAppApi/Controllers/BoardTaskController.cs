@@ -155,4 +155,41 @@ public class BoardTaskController(ApplicationDbContext db) : ControllerBase
 
         return await GetBoardTaskById(task.Id);
     }
+
+    // PATCH: api/BoardTask/{id}/move
+    [HttpPatch("{id:guid}/move")]
+    public async Task<IActionResult> MoveBoardTask(Guid id, MoveBoardTaskRequest request)
+    {
+        var userId = User.GetUserId();
+        var targetColumnId = request.TargetColumnId!.Value;
+
+        var task = await db.BoardTasks
+            .Include(t => t.Column)
+            .FirstOrDefaultAsync(t => t.Id == id && t.Column.Board.UserId == userId);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        // Determine target column belongs to same board and user
+        if (task.ColumnId != targetColumnId)
+        {
+            var targetColumnValid = await db.Columns
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == targetColumnId && c.BoardId == task.Column.BoardId && c.Board.UserId == userId);
+
+            if (!targetColumnValid)
+            {
+                return NotFound();
+            }
+
+            task.ColumnId = targetColumnId;
+        }
+
+        task.Position = request.NewPosition!.Value;
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
