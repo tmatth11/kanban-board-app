@@ -18,10 +18,13 @@ public record UpdateSubtaskRequest
     [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
     string Name,
 
-    bool IsCompleted,
+    bool IsCompleted
+);
 
-    [Required(ErrorMessage = "Subtask position is required.")]
-    double? Position
+public record MoveSubtaskRequest
+(
+    [Required(ErrorMessage = "New position is required.")]
+    double? NewPosition
 );
 
 public record SubtaskResponse
