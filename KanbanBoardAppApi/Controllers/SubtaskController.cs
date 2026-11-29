@@ -134,4 +134,23 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
 
         return NoContent();
     }
+
+    // DELETE: api/Subtask/{id}
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteSubtask(Guid id)
+    {
+        var userId = User.GetUserId();
+        var subtask = await db.Subtasks
+            .FirstOrDefaultAsync(s => s.Id == id && s.BoardTask.Column.Board.UserId == userId);
+
+        if (subtask is null)
+        {
+            return NotFound();
+        }
+
+        db.Subtasks.Remove(subtask);
+        await db.SaveChangesAsync();
+
+        return NoContent();
+    }
 }
