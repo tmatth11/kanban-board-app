@@ -24,15 +24,21 @@ public record CreateBoardTaskRequest
     IReadOnlyList<CreateInitialSubtaskRequest>? Subtasks
 );
 
-public record UpdateBoardTaskRequest
+public record UpdateBoardTaskTitleRequest
 (
     [Required(ErrorMessage = "Board task title is required.")]
     [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-    string Title,
+    string Title
+);
 
+public record UpdateBoardTaskDescriptionRequest
+(
     [StringLength(5000, ErrorMessage = "Board task description must not exceed 5000 characters.")]
-    string? Description,
+    string? Description
+);
 
+public record UpdateBoardTaskColumnRequest
+(
     [Required(ErrorMessage = "Column ID is required.")]
     Guid? ColumnId
 );

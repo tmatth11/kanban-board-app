@@ -112,9 +112,49 @@ public class BoardTaskController(ApplicationDbContext db) : ControllerBase
         return CreatedAtAction(nameof(GetBoardTaskById), new { id = task.Id }, response);
     }
 
-    // PUT: api/BoardTask/{id}
-    [HttpPut("{id:guid}")]
-    public async Task<ActionResult<BoardTaskDetailResponse>> UpdateBoardTask(Guid id, UpdateBoardTaskRequest request)
+    // PATCH: api/BoardTask/{id}/title
+    [HttpPatch("{id:guid}/title")]
+    public async Task<ActionResult<BoardTaskDetailResponse>> UpdateBoardTaskTitle(Guid id, UpdateBoardTaskTitleRequest request)
+    {
+        var userId = User.GetUserId();
+
+        var task = await db.BoardTasks
+            .FirstOrDefaultAsync(t => t.Id == id && t.Column.Board.UserId == userId);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        task.Title = request.Title.Trim();
+        await db.SaveChangesAsync();
+
+        return await GetBoardTaskById(task.Id);
+    }
+
+    // PATCH: api/BoardTask/{id}/description
+    [HttpPatch("{id:guid}/description")]
+    public async Task<ActionResult<BoardTaskDetailResponse>> UpdateBoardTaskDescription(Guid id, UpdateBoardTaskDescriptionRequest request)
+    {
+        var userId = User.GetUserId();
+
+        var task = await db.BoardTasks
+            .FirstOrDefaultAsync(t => t.Id == id && t.Column.Board.UserId == userId);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        task.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
+        await db.SaveChangesAsync();
+
+        return await GetBoardTaskById(task.Id);
+    }
+
+    // PATCH: api/BoardTask/{id}/column
+    [HttpPatch("{id:guid}/column")]
+    public async Task<ActionResult<BoardTaskDetailResponse>> UpdateBoardTaskColumn(Guid id, UpdateBoardTaskColumnRequest request)
     {
         var userId = User.GetUserId();
         var targetColumnId = request.ColumnId!.Value;
@@ -147,9 +187,6 @@ public class BoardTaskController(ApplicationDbContext db) : ControllerBase
             task.ColumnId = targetColumnId;
             task.Position = maxPosition + PositionGap;
         }
-
-        task.Title = request.Title.Trim();
-        task.Description = request.Description?.Trim();
 
         await db.SaveChangesAsync();
 
