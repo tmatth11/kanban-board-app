@@ -111,4 +111,48 @@ public class BoardTaskController(ApplicationDbContext db) : ControllerBase
 
         return CreatedAtAction(nameof(GetBoardTaskById), new { id = task.Id }, response);
     }
+
+    // PUT: api/BoardTask/{id}
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<BoardTaskDetailResponse>> UpdateBoardTask(Guid id, UpdateBoardTaskRequest request)
+    {
+        var userId = User.GetUserId();
+        var targetColumnId = request.ColumnId!.Value;
+
+        var task = await db.BoardTasks
+            .Include(t => t.Column)
+            .FirstOrDefaultAsync(t => t.Id == id && t.Column.Board.UserId == userId);
+
+        if (task is null)
+        {
+            return NotFound();
+        }
+
+        // Determine if user owns new column if user has moved board task to another column
+        if (task.ColumnId != targetColumnId)
+        {
+            var targetColumnValid = await db.Columns
+                .AsNoTracking()
+                .AnyAsync(c => c.Id == targetColumnId && c.Board.Id == task.Column.BoardId && c.Board.UserId == userId);
+
+            if (!targetColumnValid)
+            {
+                return NotFound();
+            }
+
+            var maxPosition = await db.BoardTasks
+                .Where(t => t.ColumnId == targetColumnId)
+                .MaxAsync(t => (double?)t.Position) ?? 0.0;
+
+            task.ColumnId = targetColumnId;
+            task.Position = maxPosition + PositionGap;
+        }
+
+        task.Title = request.Title.Trim();
+        task.Description = request.Description?.Trim();
+
+        await db.SaveChangesAsync();
+
+        return await GetBoardTaskById(task.Id);
+    }
 }
