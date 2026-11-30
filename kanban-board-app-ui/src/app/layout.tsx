@@ -3,6 +3,7 @@ import { Instrument_Sans } from "next/font/google";
 import { cn } from "@/lib/helpers";
 import { ThemeProvider } from "./_components/theme-provider";
 import { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 
 const instrumentSans = Instrument_Sans({
     subsets: ["latin"],
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                     disableTransitionOnChange
                 >
                     {children}
+                    <Analytics />
                 </ThemeProvider>
             </body>
         </html>
