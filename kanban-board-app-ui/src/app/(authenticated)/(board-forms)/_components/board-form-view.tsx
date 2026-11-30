@@ -1,7 +1,9 @@
 export default function BoardFormView() {
     return (
-        <main className="main-layout">
-            <p>BoardFormView works!</p>
-        </main>
+        <div className="bg-secondary">
+            <main className="main-layout">
+                <p>BoardFormView works!</p>
+            </main>
+        </div>
     );
 }
