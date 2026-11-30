@@ -12,8 +12,8 @@ const instrumentSans = Instrument_Sans({
 
 export const metadata: Metadata = {
     title: {
-        template: "%s | Bookmark Manager App",
-        default: "Bookmark Manager App",
+        template: "%s | Kanban Board App",
+        default: "Kanban Board App",
     },
 };
 
