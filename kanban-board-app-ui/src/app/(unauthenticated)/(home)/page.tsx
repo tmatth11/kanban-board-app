@@ -1,6 +1,6 @@
 export default function HomePage() {
     return (
-        <div>
+        <div className="main-layout">
             <p>HomePage works!</p>
         </div>
     );

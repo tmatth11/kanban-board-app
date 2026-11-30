@@ -145,4 +145,8 @@
     .link-hover {
         @apply hover:text-muted-foreground;
     }
+
+    .main-layout {
+        @apply mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 min-h-screen;
+    }
 }
