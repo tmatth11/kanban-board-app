@@ -1,7 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import LogOutButton from "./log-out-button";
 import ModeToggle from "@/app/_components/mode-toggle";
+import LogOutButton from "../../_components/log-out-button";
 
 export default function TopBar() {
     return (
