@@ -139,6 +139,10 @@
     .filled-icon {
         @apply bg-primary shrink-0 rounded-md p-1 text-white w-fit;
     }
+
+    .top-bar {
+        @apply bg-card p-4 border-b;
+    }
 }
 
 @layer utilities {
@@ -147,6 +151,6 @@
     }
 
     .main-layout {
-        @apply mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 min-h-screen;
+        @apply mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 min-h-dvh;
     }
 }
