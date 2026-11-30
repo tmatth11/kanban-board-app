@@ -117,16 +117,32 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border outline-ring/50;
     }
-  body {
-    @apply bg-background text-foreground;
+
+    body {
+        @apply bg-background text-foreground;
     }
-  button:not(:disabled), [role="button"]:not(:disabled) {
-    cursor: pointer;
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
     }
-  html {
-    @apply font-sans;
+
+    html {
+        @apply font-sans;
+    }
+}
+
+@layer components {
+    .filled-icon {
+        @apply bg-primary shrink-0 rounded-md p-1 text-white w-fit;
+    }
+}
+
+@layer utilities {
+    .link-hover {
+        @apply hover:text-muted-foreground;
     }
 }
