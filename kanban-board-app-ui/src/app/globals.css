@@ -139,6 +139,10 @@
     .filled-icon {
         @apply bg-primary shrink-0 rounded-md p-1 text-white w-fit;
     }
+
+    .top-bar {
+        @apply bg-card p-4 border-b;
+    }
 }
 
 @layer utilities {

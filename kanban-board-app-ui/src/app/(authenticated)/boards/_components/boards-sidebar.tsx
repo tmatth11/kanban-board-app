@@ -17,19 +17,21 @@ export default function BoardsSidebar({
     return (
         <Sidebar {...props}>
             <SidebarHeader>
-                <Logo path="/boards" onSidebarClose={handleSidebarClose} />
-                <Button
-                    variant="ghost"
-                    className="md:hidden"
-                    aria-label="Close sidebar"
-                    title="Close sidebar"
-                    onClick={handleSidebarClose}
-                >
-                    <X />
-                </Button>
+                <div className="flex justify-between gap-2">
+                    <Logo path="/boards" onSidebarClose={handleSidebarClose} />
+                    <Button
+                        variant="ghost"
+                        className="md:hidden"
+                        aria-label="Close sidebar"
+                        title="Close sidebar"
+                        onClick={handleSidebarClose}
+                    >
+                        <X />
+                    </Button>
+                </div>
             </SidebarHeader>
             <SidebarContent>
-                
+
             </SidebarContent>
         </Sidebar>
     );
