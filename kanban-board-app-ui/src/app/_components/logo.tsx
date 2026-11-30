@@ -21,7 +21,6 @@ export default function Logo({
                 href={path}
                 className="link-hover flex items-center gap-2"
                 onClick={handleClick}
-                title="Go back to bookmarks page"
             >
                 <div className="filled-icon">
                     <Kanban />
