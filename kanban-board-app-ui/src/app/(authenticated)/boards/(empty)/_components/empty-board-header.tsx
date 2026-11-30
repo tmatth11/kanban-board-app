@@ -10,7 +10,7 @@ import {
 import { SquareExclamationPoint } from "lucide-react";
 import Link from "next/link";
 
-export default function EmptyBoard() {
+export default function EmptyBoardHeader() {
     return (
         <main className="main-layout">
             <div className="flex flex-col items-center">
