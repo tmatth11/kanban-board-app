@@ -52,9 +52,6 @@ export default function SignUpForm() {
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
-                            {state?.errors.email && (
-                                <p className="form-error">{state.errors.email[0]}</p>
-                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -67,9 +64,6 @@ export default function SignUpForm() {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
-                            {state?.errors.password && (
-                                <p className="form-error">{state.errors.password[0]}</p>
-                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="confirm-password">
@@ -86,9 +80,6 @@ export default function SignUpForm() {
                                 }
                                 required
                             />
-                            {state?.errors.confirmPassword && (
-                                <p className="form-error">{state.errors.confirmPassword[0]}</p>
-                            )}
                         </Field>
                         {state?.error && (
                             <p className="form-error">{state.error}</p>

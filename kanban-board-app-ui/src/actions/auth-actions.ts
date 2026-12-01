@@ -16,9 +16,7 @@ export async function signUpUser(
     // Check if password matches confirm password
     if (password !== confirmPassword) {
         return {
-            errors: {
-                confirmPassword: ["Passwords do not match."],
-            },
+            error: "Error: Passwords do not match.",
         };
     }
 
@@ -31,11 +29,8 @@ export async function signUpUser(
 
     // Return errors if present
     if (!registerResult.ok) {
-        const errorData = await registerResult.json().catch(() => null);
-
         return {
-            error: "Registration failed. Please check the requirements above.",
-            errors: errorData?.errors,
+            error: "Error: Registration failed. Fields are invalid or registration service is down.",
         };
     }
 
