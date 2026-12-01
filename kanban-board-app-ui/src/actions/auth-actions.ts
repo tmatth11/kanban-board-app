@@ -55,6 +55,7 @@ export async function signUpUser(
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
+        // Expires in 1 hour
         maxAge: expiresIn,
         path: "/",
     });
@@ -64,14 +65,15 @@ export async function signUpUser(
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: expiresIn,
+        // Expires in 14 days
+        maxAge: 60 * 60 * 24 * 14,
         path: "/",
     });
 
     redirect("/boards");
 }
 
-export async function loginUser(
+export async function logInUser(
     prevState: LoginUserState,
     formData: FormData,
 ) {
@@ -89,7 +91,7 @@ export async function loginUser(
     // Return error if present
     if (!loginResult.ok) {
         return {
-            error: "Error: Login failed. Fields are invalid or registration service is down.",
+            error: "Error: Login failed. Fields are invalid or login service is down.",
         };
     }
 
@@ -111,9 +113,35 @@ export async function loginUser(
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: expiresIn,
+        maxAge: 60 * 60 * 24 * 14,
         path: "/",
     });
 
     redirect("/boards");
+}
+
+export async function logOutUser() {
+    const cookieStore = await cookies();
+    const accessToken = cookieStore.get("accessToken")?.value;
+
+    // Call log out endpoint if access token is present
+    if (accessToken) {
+        try {
+            await fetch(`${process.env.API_URL}/api/Auth/logout`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                },
+            });
+        }
+        catch (error){
+            console.error("Failed to invalidate token on server:", error);
+        }
+    }
+
+    // Delete access and refresh token cookies
+    cookieStore.delete("accessToken");
+    cookieStore.delete("refreshToken");
+
+    redirect("/");
 }

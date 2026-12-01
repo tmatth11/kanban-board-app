@@ -1,6 +1,6 @@
 "use client";
 
-import { loginUser } from "@/actions/auth-actions";
+import { logInUser } from "@/actions/auth-actions";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -23,7 +23,7 @@ export default function SignUpForm() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    const [state, formAction, isPending] = useActionState(loginUser, null);
+    const [state, formAction, isPending] = useActionState(logInUser, null);
 
     const isFormInvalid =
         isPending ||
