@@ -1,5 +1,6 @@
 "use client";
 
+import { signUpUser } from "@/actions/auth-actions";
 import { Button } from "@/components/ui/button";
 import {
     Card,
@@ -16,49 +17,18 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
 export default function SignUpForm() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+
+    const [state, formAction, isPending] = useActionState(signUpUser, null);
 
     const isFormInvalid =
-        isLoading ||
-        [email, password, confirmPassword].some(
-            (field) => !field.trim(),
-        );
-
-    const handleError = (errorMessage: string) => {
-        setError(errorMessage);
-
-        setTimeout(() => {
-            setError(null);
-        }, 3000);
-    };
-
-    const handleSignUp = async (e: React.SubmitEvent) => {
-        e.preventDefault();
-
-        setIsLoading(true);
-        setError(null);
-
-        if (password !== confirmPassword) {
-            handleError("Error: Passwords do not match.");
-            setIsLoading(false);
-            return;
-        }
-
-        try {
-            
-        } catch (error: unknown) {
-            handleError(error instanceof Error ? `Error: ${error.message}.`: "An error occurred",);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+        isPending ||
+        [email, password, confirmPassword].some((field) => !field.trim());
 
     return (
         <Card className="w-full max-w-sm">
@@ -69,29 +39,37 @@ export default function SignUpForm() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSignUp}>
+                <form action={formAction}>
                     <FieldGroup>
                         <Field>
                             <FieldLabel htmlFor="email">Email</FieldLabel>
                             <Input
                                 id="email"
+                                name="email"
                                 type="email"
                                 value={email}
                                 placeholder="Enter email"
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
+                            {state?.errors.email && (
+                                <p className="form-error">{state.errors.email[0]}</p>
+                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="password">Password</FieldLabel>
                             <Input
                                 id="password"
+                                name="password"
                                 type="password"
                                 value={password}
                                 placeholder="Enter password"
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
+                            {state?.errors.password && (
+                                <p className="form-error">{state.errors.password[0]}</p>
+                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="confirm-password">
@@ -99,6 +77,7 @@ export default function SignUpForm() {
                             </FieldLabel>
                             <Input
                                 id="confirm-password"
+                                name="confirm-password"
                                 type="password"
                                 value={confirmPassword}
                                 placeholder="Confirm password"
@@ -107,8 +86,13 @@ export default function SignUpForm() {
                                 }
                                 required
                             />
+                            {state?.errors.confirmPassword && (
+                                <p className="form-error">{state.errors.confirmPassword[0]}</p>
+                            )}
                         </Field>
-                        {error && <p className="form-error">{error}</p>}
+                        {state?.error && (
+                            <p className="form-error">{state.error}</p>
+                        )}
                         <FieldGroup>
                             <Field>
                                 <Button type="submit" disabled={isFormInvalid}>
