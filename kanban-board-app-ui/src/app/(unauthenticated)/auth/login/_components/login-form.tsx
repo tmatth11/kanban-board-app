@@ -1,0 +1,82 @@
+"use client";
+
+import { loginUser } from "@/actions/auth-actions";
+import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import {
+    Field,
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { useActionState, useState } from "react";
+
+export default function SignUpForm() {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+
+    const [state, formAction, isPending] = useActionState(loginUser, null);
+
+    const isFormInvalid =
+        isPending ||
+        [email, password].some((field) => !field.trim());
+
+    return (
+        <Card className="w-full max-w-sm">
+            <CardHeader>
+                <CardTitle>Log in</CardTitle>
+                <CardDescription>
+                    Log in with your email and password.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form action={formAction}>
+                    <FieldGroup>
+                        <Field>
+                            <FieldLabel htmlFor="email">Email</FieldLabel>
+                            <Input
+                                id="email"
+                                name="email"
+                                type="email"
+                                value={email}
+                                placeholder="Enter email"
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </Field>
+                        <Field>
+                            <FieldLabel htmlFor="password">Password</FieldLabel>
+                            <Input
+                                id="password"
+                                name="password"
+                                type="password"
+                                value={password}
+                                placeholder="Enter password"
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </Field>
+                        {state?.error && <p className="form-error">{state.error}</p>}
+                        <Field>
+                            <Button type="submit" disabled={isFormInvalid}>
+                                Log in
+                            </Button>
+                            <FieldDescription className="px-6 text-center">
+                                Don&apos;t have an account?{" "}
+                                <Link href="/auth/sign-up">Sign up</Link>
+                            </FieldDescription>
+                        </Field>
+                    </FieldGroup>
+                </form>
+            </CardContent>
+        </Card>
+    );
+}
