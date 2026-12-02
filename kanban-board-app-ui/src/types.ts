@@ -20,3 +20,12 @@ export interface ProblemDetails {
     status?: number;
     errors?: Record<string, string[]>;
 }
+
+export interface BoardSummary {
+    id: string;
+    name: string;
+    description?: string;
+    createdAt: string;
+}
+
+export type BoardState = ActionResult<BoardSummary> | null;

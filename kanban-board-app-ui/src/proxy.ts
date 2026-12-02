@@ -1,4 +1,3 @@
-// proxy.ts (or src/proxy.ts)
 import { NextRequest, NextResponse } from "next/server";
 
 const unauthenticatedRoutes = new Set<string>([
