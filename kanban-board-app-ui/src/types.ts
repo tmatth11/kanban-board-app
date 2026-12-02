@@ -27,3 +27,5 @@ export interface BoardSummary {
     description?: string;
     createdAt: string;
 }
+
+export type BoardState = ActionResult<BoardSummary> | null;
