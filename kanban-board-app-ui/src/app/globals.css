@@ -136,6 +136,10 @@
 }
 
 @layer components {
+    .form-error {
+        @apply text-destructive wrap-break-word text-center;
+    }
+    
     .filled-icon {
         @apply bg-primary shrink-0 rounded-md p-1 text-white w-fit;
     }

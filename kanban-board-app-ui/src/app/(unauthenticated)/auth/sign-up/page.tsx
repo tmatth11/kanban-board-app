@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import SignUpFormWrapper from "./_components/sign-up-form-wrapper";
 
 export const metadata: Metadata = {
     title: "Sign Up",
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
 export default function SignUpPage() {
     return (
         <div className="main-layout">
-            <p>SignUpPage works!</p>
+            <div className="flex flex-col items-center">
+                <SignUpFormWrapper />
+            </div>
         </div>
     );
 }
