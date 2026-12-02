@@ -1,6 +1,6 @@
 import "./globals.css";
 import { Instrument_Sans } from "next/font/google";
-import { cn } from "@/lib/helpers";
+import { cn } from "@/lib/utils";
 import { ThemeProvider } from "./_components/theme-provider";
 import { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
