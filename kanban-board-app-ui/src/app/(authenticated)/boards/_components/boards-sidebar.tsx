@@ -4,6 +4,7 @@ import Logo from "@/app/_components/logo";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { X } from "lucide-react";
+import BoardList from "./board-list";
 
 export default function BoardsSidebar({
     ...props
@@ -31,7 +32,7 @@ export default function BoardsSidebar({
                 </div>
             </SidebarHeader>
             <SidebarContent>
-
+                <BoardList />
             </SidebarContent>
         </Sidebar>
     );

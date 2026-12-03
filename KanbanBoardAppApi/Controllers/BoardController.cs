@@ -13,6 +13,19 @@ namespace KanbanBoardAppApi.Controllers;
 [Authorize]
 public class BoardController(ApplicationDbContext db) : ControllerBase
 {
+    // GET: api/Board/count
+    [HttpGet("count")]
+    public async Task<ActionResult<int>> GetBoardCount()
+    {
+        var userId = User.GetUserId();
+        int boardCount= await db.Boards
+            .AsNoTracking()
+            .Where(b => b.UserId == userId)
+            .CountAsync();
+
+        return Ok(boardCount);
+    }
+
     // GET: api/Board?cursor={cursor}&limit={limit}
     [HttpGet]
     public async Task<ActionResult<PaginatedBoardsResponse>> GetBoards(
