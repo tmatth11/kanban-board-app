@@ -1,6 +1,7 @@
 import { BoardDetails } from "@/types";
 import MobileSidebarTrigger from "../../_components/mobile-sidebar-trigger";
 import AddTaskButton from "./add-task-button";
+import UserOptionsDropdown from "./user-options-dropdown";
 
 export default function BoardHeader({ board }: { board: BoardDetails }) {
     return (
@@ -9,13 +10,13 @@ export default function BoardHeader({ board }: { board: BoardDetails }) {
                 <div className="flex w-full gap-4">
                     <MobileSidebarTrigger />
                     <div className="h-15 w-3/5 overflow-y-auto break-all">
-                        <h2 className="text-3xl">{board.name}</h2>
+                        <h2 className="text-3xl font-semibold">{board.name}</h2>
                         <p>{board.description}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
                     <AddTaskButton />
-                    
+                    <UserOptionsDropdown />
                 </div>
             </div>
         </header>
