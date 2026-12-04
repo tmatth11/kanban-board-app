@@ -132,21 +132,22 @@ export async function authorizedFetch<T>(
             await redirectToLogin();
             throw new Error("Redirecting to login");
         }
+        try {
+            // Store new access and refresh tokens in HTTP-only cookies
+            cookieStore.set("accessToken", refreshed.accessToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                path: "/",
+            });
 
-        // Store new access and refresh tokens in HTTP-only cookies
-        cookieStore.set("accessToken", refreshed.accessToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        });
-
-        cookieStore.set("refreshToken", refreshed.refreshToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        });
+            cookieStore.set("refreshToken", refreshed.refreshToken, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                path: "/",
+            });
+        } catch {}
 
         try {
             response = await makeRequest(refreshed.accessToken);
