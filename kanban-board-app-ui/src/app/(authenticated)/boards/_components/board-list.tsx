@@ -4,12 +4,14 @@ import {
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
+    SidebarMenu,
 } from "@/components/ui/sidebar";
 import { POSTS_PER_PAGE } from "@/constants";
 import { getBoards } from "@/lib/queries/board";
 import { PaginatedBoards } from "@/types";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
+import BoardItem from "./board-item";
 
 export default function BoardList({
     boards,
@@ -46,7 +48,9 @@ export default function BoardList({
                     ]);
                     setHasMoreData(boardsResult.data.hasMore);
                     setOffset((prevOffset) =>
-                        prevOffset !== null ? prevOffset + POSTS_PER_PAGE : null,
+                        prevOffset !== null
+                            ? prevOffset + POSTS_PER_PAGE
+                            : null,
                     );
                 }
             } finally {
@@ -69,9 +73,11 @@ export default function BoardList({
                 ALL BOARDS ({boardCount ?? "?"})
             </SidebarGroupLabel>
             <SidebarGroupContent>
-                {allBoards?.map((board) => (
-                    <p key={board.id}>{board.name}</p>
-                ))}
+                <SidebarMenu>
+                    {allBoards?.map((board) => (
+                        <BoardItem key={board.id} board={board} />
+                    ))}
+                </SidebarMenu>
 
                 {hasMoreData && <div ref={scrollTrigger}>Loading...</div>}
             </SidebarGroupContent>
