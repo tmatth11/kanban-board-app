@@ -5,17 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { X } from "lucide-react";
 import BoardList from "./board-list";
-import { PaginatedBoards } from "@/types";
+import { BoardListResponse } from "@/types";
 
 export default function BoardsSidebar({
     boards,
-    boardCount,
-    hasMore,
     ...props
 }: React.ComponentProps<typeof Sidebar> & {
-    boards: PaginatedBoards["boards"] | null;
-    boardCount: PaginatedBoards["totalCount"] | null;
-    hasMore: PaginatedBoards["hasMore"] | null;
+    boards: BoardListResponse["boards"] | null;
 }) {
     const { setOpenMobile } = useSidebar();
 
@@ -40,7 +36,7 @@ export default function BoardsSidebar({
                 </div>
             </SidebarHeader>
             <SidebarContent>
-                <BoardList boards={boards} boardCount={boardCount} hasMore={hasMore} />
+                <BoardList boards={boards} />
             </SidebarContent>
         </Sidebar>
     );

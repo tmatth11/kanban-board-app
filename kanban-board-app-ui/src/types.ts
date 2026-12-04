@@ -30,8 +30,6 @@ export interface BoardSummary {
 
 export type BoardState = ActionResult<BoardSummary> | null;
 
-export interface PaginatedBoards {
+export interface BoardListResponse {
     boards: BoardSummary[];
-    totalCount: number;
-    hasMore: boolean;
 }

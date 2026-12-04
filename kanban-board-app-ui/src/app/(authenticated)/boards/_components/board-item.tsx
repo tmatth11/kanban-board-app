@@ -18,10 +18,8 @@ import DeleteBoardButton from "./delete-board-button";
 
 export default function BoardItem({
     board,
-    onDelete,
 }: {
     board: BoardSummary;
-    onDelete: (id: string) => void;
 }) {
     const params = useParams<{ "board-id"?: string }>();
     const isActive = params?.["board-id"] === board.id;
@@ -34,7 +32,7 @@ export default function BoardItem({
                 render={<Link href={`/boards/${board.id}`} />}
             >
                 <SquareDashedKanban />
-                <p>{board.name}</p>
+                <p className="overflow-hidden text-ellipsis">{board.name}</p>
             </SidebarMenuButton>
             <DropdownMenu>
                 <DropdownMenuTrigger
@@ -61,7 +59,7 @@ export default function BoardItem({
                                 </Link>
                             }
                         />
-                        <DeleteBoardButton boardId={board.id} onDelete={onDelete} />
+                        <DeleteBoardButton boardId={board.id} />
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>

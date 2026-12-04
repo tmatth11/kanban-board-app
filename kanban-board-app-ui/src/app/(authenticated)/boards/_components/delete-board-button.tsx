@@ -4,19 +4,14 @@ import deleteBoard from "@/actions/board-actions";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
 
-export default function DeleteBoardButton({ boardId, onDelete }: {
+export default function DeleteBoardButton({ boardId }: {
     boardId: string;
-    onDelete: (id: string) => void;
 }) {
     const [isPending, setIsPending] = useState(false);
 
     const handleDelete = async () => {
         setIsPending(true);
-        const result = await deleteBoard(boardId);
-
-        if (result.success) {
-            onDelete(boardId);
-        }
+        await deleteBoard(boardId);
         setIsPending(false);
     };
 
