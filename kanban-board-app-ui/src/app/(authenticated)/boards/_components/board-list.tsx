@@ -5,13 +5,17 @@ import {
     SidebarGroupContent,
     SidebarGroupLabel,
     SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { BoardListResponse } from "@/types";
 import BoardItem from "./board-item";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Link from "next/link";
+import { SquareDashedKanban } from "lucide-react";
 
 export default function BoardList({
-    boards
+    boards,
 }: {
     boards: BoardListResponse["boards"] | null;
 }) {
@@ -27,13 +31,19 @@ export default function BoardList({
                             <p>There are no boards to display.</p>
                         ) : (
                             boards.map((board) => (
-                                <BoardItem
-                                    key={board.id}
-                                    board={board}
-                                />
+                                <BoardItem key={board.id} board={board} />
                             ))
                         )}
                     </ScrollArea>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            className="flex items-center gap-2 text-primary!"
+                            render={<Link href="/create-board" />}
+                        >
+                            <SquareDashedKanban />
+                            Create New Board
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarGroupContent>
         </SidebarGroup>
