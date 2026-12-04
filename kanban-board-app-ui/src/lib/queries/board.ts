@@ -1,11 +1,11 @@
 "use server";
 
-import { BoardListResponse, BoardSummary } from "@/types";
+import { BoardDetails, BoardListResponse } from "@/types";
 import { authorizedFetch } from "../api-client";
 
 export async function getBoard(boardId: string) {
     // Send GET request to /api/Board/{boardId} using authorized fetch
-    const boardResult = await authorizedFetch<BoardSummary>(
+    const boardResult = await authorizedFetch<BoardDetails>(
         `/api/Board/${encodeURIComponent(boardId)}`,
         {
             method: "GET",

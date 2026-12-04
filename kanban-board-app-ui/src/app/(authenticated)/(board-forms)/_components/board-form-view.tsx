@@ -1,9 +1,9 @@
-import { BoardSummary } from "@/types";
+import { BoardDetails } from "@/types";
 import { Suspense } from "react";
 import BoardFormWrapper from "./board-form-wrapper";
 
 export default function BoardFormView({ board }: {
-    board?: BoardSummary;
+    board?: BoardDetails;
 }) {
     return (
         <div className="bg-secondary">
