@@ -13,19 +13,6 @@ namespace KanbanBoardAppApi.Controllers;
 [Authorize]
 public class BoardController(ApplicationDbContext db) : ControllerBase
 {
-    // GET: api/Board/count
-    [HttpGet("count")]
-    public async Task<ActionResult<int>> GetBoardCount()
-    {
-        var userId = User.GetUserId();
-        int boardCount= await db.Boards
-            .AsNoTracking()
-            .Where(b => b.UserId == userId)
-            .CountAsync();
-
-        return Ok(boardCount);
-    }
-
     // GET: api/Board?offset={offset}&limit={limit}
     [HttpGet]
     public async Task<ActionResult<PaginatedBoardsResponse>> GetBoards(
@@ -36,10 +23,14 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
         var userId = User.GetUserId();
         limit = Math.Clamp(limit, 1, 50);
 
-        // Get limit number of boards starting from offset
-        var boards = await db.Boards
+        // Get boards belonging to current user
+        var baseQuery = db.Boards
             .AsNoTracking()
-            .Where(b => b.UserId == userId)
+            .Where(b => b.UserId == userId);
+
+        var totalCount = await baseQuery.CountAsync();
+
+        var boards = await baseQuery
             .OrderByDescending(b => b.CreatedAt)
             .ThenByDescending(b => b.Id)
             .Skip(offset)
@@ -52,7 +43,9 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
             ))
             .ToListAsync();
 
-        return Ok(new PaginatedBoardsResponse(boards));
+        var hasMore = offset + boards.Count < totalCount;
+
+        return Ok(new PaginatedBoardsResponse(boards, totalCount, hasMore));
     }
 
     // GET: api/Board/{id}
