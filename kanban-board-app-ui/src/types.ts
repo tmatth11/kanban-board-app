@@ -29,3 +29,5 @@ export interface BoardSummary {
 }
 
 export type BoardState = ActionResult<BoardSummary> | null;
+
+export type BoardCount = number;

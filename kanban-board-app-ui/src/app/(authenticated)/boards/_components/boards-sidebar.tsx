@@ -7,8 +7,11 @@ import { X } from "lucide-react";
 import BoardList from "./board-list";
 
 export default function BoardsSidebar({
+    boardCount,
     ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: React.ComponentProps<typeof Sidebar> & {
+    boardCount: number | null;
+}) {
     const { setOpenMobile } = useSidebar();
 
     const handleSidebarClose = () => {
@@ -32,7 +35,7 @@ export default function BoardsSidebar({
                 </div>
             </SidebarHeader>
             <SidebarContent>
-                <BoardList />
+                <BoardList boardCount={boardCount} />
             </SidebarContent>
         </Sidebar>
     );
