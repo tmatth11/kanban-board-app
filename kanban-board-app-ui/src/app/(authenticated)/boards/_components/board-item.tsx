@@ -9,27 +9,34 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import {
+    SidebarMenuButton,
+    SidebarMenuItem,
+    useSidebar,
+} from "@/components/ui/sidebar";
 import { BoardSummary } from "@/types";
 import { EllipsisVertical, SquareDashedKanban } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import DeleteBoardButton from "./delete-board-button";
 
-export default function BoardItem({
-    board,
-}: {
-    board: BoardSummary;
-}) {
+export default function BoardItem({ board }: { board: BoardSummary }) {
     const params = useParams<{ "board-id"?: string }>();
     const isActive = params?.["board-id"] === board.id;
+
+    const { setOpenMobile } = useSidebar();
 
     return (
         <SidebarMenuItem className="flex items-center justify-between gap-1">
             <SidebarMenuButton
                 className="flex items-center gap-2"
                 isActive={isActive}
-                render={<Link href={`/boards/${board.id}`} />}
+                render={
+                    <Link
+                        href={`/boards/${board.id}`}
+                        onClick={() => setOpenMobile(false)}
+                    />
+                }
             >
                 <SquareDashedKanban />
                 <p className="overflow-hidden text-ellipsis">{board.name}</p>

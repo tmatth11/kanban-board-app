@@ -33,3 +33,37 @@ export type BoardState = ActionResult<BoardSummary> | null;
 export interface BoardListResponse {
     boards: BoardSummary[];
 }
+
+export enum Color {
+    Gray,
+    Red,
+    Orange,
+    Yellow,
+    Green,
+    Blue,
+    Purple
+}
+
+export interface BoardTasks {
+    id: string;
+    name: string;
+    position: number;
+    completedSubtasksCount: number;
+    totalSubtasksCount: number;
+}
+
+export interface Column {
+    id: string;
+    name: string;
+    color: Color;
+    position: number;
+    boardTasks: BoardTasks[]
+}
+
+export interface BoardDetails {
+    id: string;
+    name: string;
+    description?: string;
+    createdAt: string;
+    columns: Column[];
+}
