@@ -41,7 +41,7 @@ public record BoardDetailResponse
 
 public record PaginatedBoardsResponse
 (
-    IReadOnlyList<BoardSummaryResponse> Items,
-    Guid? NextCursor,
+    IReadOnlyList<BoardSummaryResponse> Boards,
+    int TotalCount,
     bool HasMore
 );

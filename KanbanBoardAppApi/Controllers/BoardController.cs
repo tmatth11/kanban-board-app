@@ -13,62 +13,28 @@ namespace KanbanBoardAppApi.Controllers;
 [Authorize]
 public class BoardController(ApplicationDbContext db) : ControllerBase
 {
-    // GET: api/Board/count
-    [HttpGet("count")]
-    public async Task<ActionResult<int>> GetBoardCount()
-    {
-        var userId = User.GetUserId();
-        int boardCount= await db.Boards
-            .AsNoTracking()
-            .Where(b => b.UserId == userId)
-            .CountAsync();
-
-        return Ok(boardCount);
-    }
-
-    // GET: api/Board?cursor={cursor}&limit={limit}
+    // GET: api/Board?offset={offset}&limit={limit}
     [HttpGet]
     public async Task<ActionResult<PaginatedBoardsResponse>> GetBoards(
-            [FromQuery] Guid? cursor = null,
+            [FromQuery] int offset = 0,
             [FromQuery] int limit = 10)
     {
         // Restrict user from getting less than 1 board or more than 50 boards
         var userId = User.GetUserId();
         limit = Math.Clamp(limit, 1, 50);
 
-        // Get all boards belonging to current user
-        var query = db.Boards
+        // Get boards belonging to current user
+        var baseQuery = db.Boards
             .AsNoTracking()
             .Where(b => b.UserId == userId);
 
-        // Check if ID of last previously seen board is provided
-        if (cursor.HasValue)
-        {
-            // Get creation time of last previously seen board
-            var cursorCreatedAt = await db.Boards
-                .AsNoTracking()
-                .Where(b => b.Id == cursor.Value && b.UserId == userId)
-                .Select(b => (DateTime?)b.CreatedAt)
-                .FirstOrDefaultAsync();
+        var totalCount = await baseQuery.CountAsync();
 
-            // Invalid cursor was provided
-            if (cursorCreatedAt is null)
-            {
-                return BadRequest("Invalid cursor.");
-            }
-
-            // Get boards created before the last previously seen board
-            query = query.Where(b =>
-                b.CreatedAt < cursorCreatedAt.Value ||
-                (b.CreatedAt == cursorCreatedAt.Value && b.Id.CompareTo(cursor.Value) < 0)
-            );
-        }
-
-        // Get all needed boards along with 1 extra
-        var boards = await query
+        var boards = await baseQuery
             .OrderByDescending(b => b.CreatedAt)
             .ThenByDescending(b => b.Id)
-            .Take(limit + 1)
+            .Skip(offset)
+            .Take(limit)
             .Select(b => new BoardSummaryResponse(
                     b.Id,
                     b.Name,
@@ -77,17 +43,9 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
             ))
             .ToListAsync();
 
-        // Remove extra board if there's more
-        var hasMore = boards.Count > limit;
-        if (hasMore)
-        {
-            boards.RemoveAt(limit);
-        }
+        var hasMore = offset + boards.Count < totalCount;
 
-        // Set cursor to the last board retrieved if there's more, otherwise set cursor to null
-        var nextCursor = hasMore ? boards[^1].Id : (Guid?)null;
-
-        return Ok(new PaginatedBoardsResponse(boards, nextCursor, hasMore));
+        return Ok(new PaginatedBoardsResponse(boards, totalCount, hasMore));
     }
 
     // GET: api/Board/{id}
