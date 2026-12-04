@@ -16,7 +16,9 @@ export default function BoardList({
             <SidebarGroupLabel>
                 ALL BOARDS ({boardCount ? boardCount : "?"})
             </SidebarGroupLabel>
-            <SidebarGroupContent></SidebarGroupContent>
+            <SidebarGroupContent>
+                
+            </SidebarGroupContent>
         </SidebarGroup>
     );
 }
