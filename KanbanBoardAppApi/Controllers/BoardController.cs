@@ -13,28 +13,19 @@ namespace KanbanBoardAppApi.Controllers;
 [Authorize]
 public class BoardController(ApplicationDbContext db) : ControllerBase
 {
-    // GET: api/Board?offset={offset}&limit={limit}
+    // GET: api/Board
     [HttpGet]
-    public async Task<ActionResult<PaginatedBoardsResponse>> GetBoards(
-            [FromQuery] int offset = 0,
-            [FromQuery] int limit = 10)
+    public async Task<ActionResult<BoardListResponse>> GetBoards()
     {
         // Restrict user from getting less than 1 board or more than 50 boards
         var userId = User.GetUserId();
-        limit = Math.Clamp(limit, 1, 50);
 
         // Get boards belonging to current user
-        var baseQuery = db.Boards
+        var boards = await db.Boards
             .AsNoTracking()
-            .Where(b => b.UserId == userId);
-
-        var totalCount = await baseQuery.CountAsync();
-
-        var boards = await baseQuery
+            .Where(b => b.UserId == userId)
             .OrderByDescending(b => b.CreatedAt)
             .ThenByDescending(b => b.Id)
-            .Skip(offset)
-            .Take(limit)
             .Select(b => new BoardSummaryResponse(
                     b.Id,
                     b.Name,
@@ -43,9 +34,7 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
             ))
             .ToListAsync();
 
-        var hasMore = offset + boards.Count < totalCount;
-
-        return Ok(new PaginatedBoardsResponse(boards, totalCount, hasMore));
+        return Ok(new BoardListResponse(boards));
     }
 
     // GET: api/Board/{id}

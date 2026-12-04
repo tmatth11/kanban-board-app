@@ -1,6 +1,6 @@
 "use server";
 
-import { BoardSummary, PaginatedBoards } from "@/types";
+import { BoardListResponse, BoardSummary } from "@/types";
 import { authorizedFetch } from "../api-client";
 
 export async function getBoard(boardId: string) {
@@ -15,9 +15,9 @@ export async function getBoard(boardId: string) {
     return boardResult;
 }
 
-export async function getBoards(offset: number, limit: number) {
-    const boardResult = await authorizedFetch<PaginatedBoards>(
-        `/api/Board?offset=${offset}&limit=${limit}`,
+export async function getBoards() {
+    const boardResult = await authorizedFetch<BoardListResponse>(
+        "/api/Board",
         {
             method: "GET",
         },

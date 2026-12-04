@@ -94,6 +94,22 @@ export async function editBoard(prevState: BoardState, formData: FormData): Prom
     if (result.success) {
         revalidatePath("/boards");
         revalidatePath(`/edit-board/${boardId}`);
+        redirect(`/boards/${boardId}`);
+    }
+
+    return result;
+}
+
+export default async function deleteBoard(boardId: string) {
+    const result = await authorizedFetch(
+        `/api/Board/${encodeURIComponent(boardId)}`,
+        {
+            method: "DELETE"
+        },
+    );
+
+    if (result.success) {
+        revalidatePath("/boards");
         redirect("/boards");
     }
 

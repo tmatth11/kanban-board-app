@@ -14,8 +14,13 @@ import { BoardSummary } from "@/types";
 import { EllipsisVertical, SquareDashedKanban } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import DeleteBoardButton from "./delete-board-button";
 
-export default function BoardItem({ board }: { board: BoardSummary }) {
+export default function BoardItem({
+    board,
+}: {
+    board: BoardSummary;
+}) {
     const params = useParams<{ "board-id"?: string }>();
     const isActive = params?.["board-id"] === board.id;
 
@@ -27,7 +32,7 @@ export default function BoardItem({ board }: { board: BoardSummary }) {
                 render={<Link href={`/boards/${board.id}`} />}
             >
                 <SquareDashedKanban />
-                <p>{board.name}</p>
+                <p className="overflow-hidden text-ellipsis">{board.name}</p>
             </SidebarMenuButton>
             <DropdownMenu>
                 <DropdownMenuTrigger
@@ -54,6 +59,7 @@ export default function BoardItem({ board }: { board: BoardSummary }) {
                                 </Link>
                             }
                         />
+                        <DeleteBoardButton boardId={board.id} />
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
