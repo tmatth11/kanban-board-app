@@ -28,6 +28,14 @@ export default function BoardList({
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [scrollTrigger, isInView] = useInView();
 
+    const handleDelete = (boardId: string) => {
+        setAllBoards((prevBoards) =>
+            prevBoards
+                ? prevBoards.filter((board) => board.id !== boardId)
+                : null,
+        );
+    };
+
     useEffect(() => {
         if (!isInView || !hasMoreData || offset === null || isLoadingMore) {
             return;
@@ -75,10 +83,13 @@ export default function BoardList({
             <SidebarGroupContent>
                 <SidebarMenu>
                     {allBoards?.map((board) => (
-                        <BoardItem key={board.id} board={board} />
+                        <BoardItem 
+                            key={board.id} 
+                            board={board}
+                            onDelete={handleDelete}
+                        />
                     ))}
                 </SidebarMenu>
-
                 {hasMoreData && <div ref={scrollTrigger}>Loading...</div>}
             </SidebarGroupContent>
         </SidebarGroup>
