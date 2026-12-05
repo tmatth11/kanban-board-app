@@ -1,37 +1,10 @@
-// Source: Google Gemini LOL
-
 import { ActionResult, ProblemDetails } from "@/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import "server-only";
 
 async function redirectToLogin(): Promise<never> {
-    const cookieStore = await cookies();
-    cookieStore.delete("accessToken");
-    cookieStore.delete("refreshToken");
-
-    redirect("/auth/login");
-}
-
-async function refreshTokens(refreshToken: string) {
-    try {
-        const result = await fetch(`${process.env.API_URL}/refresh`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken }),
-            cache: "no-store",
-        });
-
-        if (!result.ok) return null;
-
-        return (await result.json()) as {
-            accessToken: string;
-            refreshToken: string;
-            expiresIn: number;
-        };
-    } catch {
-        return null;
-    }
+    redirect("/auth/logout");
 }
 
 export async function parseErrorResponse(
@@ -92,23 +65,19 @@ export async function authorizedFetch<T>(
 ): Promise<ActionResult<T>> {
     const cookieStore = await cookies();
     const accessToken = cookieStore.get("accessToken")?.value;
-    const refreshToken = cookieStore.get("refreshToken")?.value;
+    
+    let response: Response;
 
-    const makeRequest = (token?: string) =>
-        fetch(`${process.env.API_URL}${path}`, {
+    try {
+        response = await fetch(`${process.env.API_URL}${path}`, {
             ...init,
             headers: {
                 "Content-Type": "application/json",
                 ...init.headers,
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
             },
             cache: "no-store",
         });
-
-    let response: Response;
-
-    try {
-        response = await makeRequest(accessToken);
     } catch {
         return {
             success: false,
@@ -118,51 +87,8 @@ export async function authorizedFetch<T>(
     }
 
     // Request is unauthorized and user does not have refresh token stored as a cookie
-    if (response.status === 401 && !refreshToken) {
-        await redirectToLogin();
-        throw new Error("Redirecting to login");
-    }
-
-    // Request is unauthorized but refresh token is still stored in cookies
-    if (response.status === 401 && refreshToken) {
-        // Attempt to refresh tokens
-        const refreshed = await refreshTokens(refreshToken);
-
-        if (!refreshed) {
-            await redirectToLogin();
-            throw new Error("Redirecting to login");
-        }
-        try {
-            // Store new access and refresh tokens in HTTP-only cookies
-            cookieStore.set("accessToken", refreshed.accessToken, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
-                path: "/",
-            });
-
-            cookieStore.set("refreshToken", refreshed.refreshToken, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax",
-                path: "/",
-            });
-        } catch {}
-
-        try {
-            response = await makeRequest(refreshed.accessToken);
-        } catch {
-            return {
-                success: false,
-                message:
-                    "Unable to reach the server after refreshing your session.",
-            };
-        }
-
-        if (response.status === 401) {
-            await redirectToLogin();
-            throw new Error("Redirecting to login");
-        }
+    if (response.status === 401) {
+        redirectToLogin();
     }
 
     // Return error if request was invalid
