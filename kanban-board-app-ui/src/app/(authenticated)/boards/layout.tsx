@@ -17,8 +17,11 @@ export default async function BoardLayout({
 
     return (
         <div className="mx-auto w-full max-w-[1920px]">
-            <SidebarProvider>
-                <BoardsSidebar boards={boards} className="relative h-full border-r" />
+            <SidebarProvider className="**:data-[slot=sidebar]:relative">
+                <BoardsSidebar
+                    boards={boards}
+                    className="absolute h-auto border-r"
+                />
                 <div className="w-full">{children}</div>
             </SidebarProvider>
             <Footer />
