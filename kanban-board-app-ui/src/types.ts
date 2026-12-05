@@ -67,3 +67,9 @@ export interface BoardDetails {
     createdAt: string;
     columns: Column[];
 }
+
+export type RefreshResult = {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+};
