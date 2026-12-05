@@ -1,5 +1,6 @@
 "use server";
 
+import { setAuthCookies } from "@/lib/auth-cookies";
 import { LoginUserState, SignUpUserState } from "@/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -47,28 +48,10 @@ export async function signUpUser(
     }
 
     // Extract necessary data for cookie storage
-    const { accessToken, refreshToken, expiresIn } = await loginResult.json();
-    const cookieStore = await cookies();
+    const tokens = await loginResult.json();
 
-    // Store access token as an HTTP-only cookie
-    cookieStore.set("accessToken", accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        // Expires in 1 hour
-        maxAge: expiresIn,
-        path: "/",
-    });
-    
-    // Store refresh token as an HTTP-only cookie
-    cookieStore.set("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        // Expires in 14 days
-        maxAge: 60 * 60 * 24 * 14,
-        path: "/",
-    });
+    // Set access and refresh token cookies
+    await setAuthCookies(tokens);
 
     redirect("/boards");
 }
@@ -96,26 +79,10 @@ export async function logInUser(
     }
 
     // Extract necessary data for cookie storage
-    const { accessToken, refreshToken, expiresIn } = await loginResult.json();
-    const cookieStore = await cookies();
+    const tokens = await loginResult.json();
 
-    // Store access token as an HTTP-only cookie
-    cookieStore.set("accessToken", accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: expiresIn,
-        path: "/",
-    });
-    
-    // Store refresh token as an HTTP-only cookie
-    cookieStore.set("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 14,
-        path: "/",
-    });
+    // Set access and refresh token cookies
+    await setAuthCookies(tokens);
 
     redirect("/boards");
 }
