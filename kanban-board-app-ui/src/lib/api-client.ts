@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import "server-only";
 
-async function redirectToLogin(): Promise<never> {
+function redirectToLogin(): never {
     redirect("/auth/logout");
 }
 
