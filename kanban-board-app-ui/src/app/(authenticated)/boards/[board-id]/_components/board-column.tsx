@@ -1,15 +1,6 @@
-import { Color, Column } from "@/types";
+import { Column } from "@/types";
 import ColumnOptionsDropdown from "./column-options-dropdown";
-
-const colorMap: Record<Color, string> = {
-    [Color.Gray]: "bg-gray-500",
-    [Color.Red]: "bg-red-500",
-    [Color.Orange]: "bg-orange-500",
-    [Color.Yellow]: "bg-yellow-500",
-    [Color.Green]: "bg-green-500",
-    [Color.Blue]: "bg-blue-500",
-    [Color.Purple]: "bg-purple-500",
-};
+import { colorMap } from "@/constants";
 
 export default function BoardColumn({ column }: { column: Column }) {
     return (
@@ -17,7 +8,7 @@ export default function BoardColumn({ column }: { column: Column }) {
             {/* Column Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <div className={`${colorMap[column.color]} h-4 w-4 rounded-full`}></div>
+                    <div className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}></div>
                     <p className="text-muted-foreground">{column.name} ({column.boardTasks.length})</p>
                 </div>
                 <ColumnOptionsDropdown />

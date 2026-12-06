@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@source inline("bg-{gray,red,orange,yellow,green,blue,purple}-500");
+@source inline("{,focus-visible:,data-checked:}border-{gray,red,orange,yellow,green,blue,purple}-500");
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
