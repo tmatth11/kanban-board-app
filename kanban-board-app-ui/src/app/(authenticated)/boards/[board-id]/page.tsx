@@ -31,7 +31,7 @@ export default async function BoardPage({
     return (
         <>
             <BoardHeader board={boardResult.data} />
-            <Board />
+            <Board columns={boardResult.data.columns} />
         </>
     );
 }

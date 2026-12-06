@@ -10,6 +10,7 @@ const unauthenticatedRoutes = new Set<string>([
 const authenticatedRoutes = new Set<string>(["/boards", "/create-board"]);
 
 const EDIT_BOARD_PREFIX = "/edit-board/";
+const BOARDS_PREFIX = "/boards/";
 
 async function refreshTokens(
     refreshToken: string,
@@ -51,7 +52,8 @@ export async function proxy(request: NextRequest) {
     const isAuthenticatedRoute =
         authenticatedRoutes.has(pathname) ||
         pathname === "/edit-board" ||
-        pathname.startsWith(EDIT_BOARD_PREFIX);
+        pathname.startsWith(EDIT_BOARD_PREFIX) ||
+        pathname.startsWith(BOARDS_PREFIX);
 
     // Redirect authenticated users to boards
     if (isUnauthenticatedRoute && hasAnyTokenCookie) {
@@ -100,7 +102,7 @@ export async function proxy(request: NextRequest) {
                 cookieOptions(60 * 60 * 24 * 14),
             );
 
-            return response
+            return response;
         }
     }
 
@@ -113,6 +115,7 @@ export const config = {
         "/auth/login",
         "/auth/sign-up",
         "/boards",
+        "/boards/:path*",
         "/create-board",
         "/edit-board",
         "/edit-board/:path*",

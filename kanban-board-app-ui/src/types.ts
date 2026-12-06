@@ -35,13 +35,13 @@ export interface BoardListResponse {
 }
 
 export enum Color {
-    Gray,
-    Red,
-    Orange,
-    Yellow,
-    Green,
-    Blue,
-    Purple
+    Gray = "Gray",
+    Red = "Red",
+    Orange = "Orange",
+    Yellow = "Yellow",
+    Green = "Green",
+    Blue = "Blue",
+    Purple = "Purple",
 }
 
 export interface BoardTasks {
