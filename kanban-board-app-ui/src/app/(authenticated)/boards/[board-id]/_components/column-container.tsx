@@ -1,5 +1,6 @@
 import { Column } from "@/types";
 import BoardColumn from "./board-column";
+import Link from "next/link";
 
 export default function ColumnContainer({ columns }: { columns: Column[] }) {
     return (
@@ -8,6 +9,11 @@ export default function ColumnContainer({ columns }: { columns: Column[] }) {
                 {columns.map((column) => (
                     <BoardColumn key={column.id} column={column} />
                 ))}
+                <Link 
+                    href="#"
+                    className="board-column bg-sidebar-ring flex items-center justify-center text-xl font-semibold">
+                        + New Column
+                </Link>
             </div>
         </div>
     );

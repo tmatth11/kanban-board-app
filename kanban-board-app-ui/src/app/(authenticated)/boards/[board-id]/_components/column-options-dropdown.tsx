@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EllipsisVertical } from "lucide-react";
 
-export default function TaskOptionsDropdown() {
+export default function ColumnOptionsDropdown() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
@@ -12,7 +12,7 @@ export default function TaskOptionsDropdown() {
                     <Button
                         variant="outline"
                         size="icon-sm"
-                        aria-label="Task options"
+                        aria-label="Column options"
                     />
                 }
             >
@@ -20,7 +20,7 @@ export default function TaskOptionsDropdown() {
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 <DropdownMenuGroup>
-                    <DropdownMenuLabel>Task options</DropdownMenuLabel>
+                    <DropdownMenuLabel>Column options</DropdownMenuLabel>
                 </DropdownMenuGroup>
             </DropdownMenuContent>
         </DropdownMenu>
