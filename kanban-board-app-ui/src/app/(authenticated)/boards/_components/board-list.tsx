@@ -26,7 +26,7 @@ export default function BoardList({
             </SidebarGroupLabel>
             <SidebarGroupContent>
                 <SidebarMenu>
-                    <ScrollArea className={"h-dvh pr-4"}>
+                    <ScrollArea className={"pr-4 h-dvh"}>
                         {!boards || boards.length === 0 ? (
                             <p>There are no boards to display.</p>
                         ) : (
