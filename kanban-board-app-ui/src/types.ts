@@ -73,3 +73,5 @@ export type RefreshResult = {
     refreshToken: string;
     expiresIn: number;
 };
+
+export type ColumnState = ActionResult<Column> | null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { createColumn, editColumn } from "@/actions/column-actions";
 import { Button } from "@/components/ui/button";
 import {
     DialogClose,
@@ -13,8 +14,8 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { colorMap } from "@/constants";
-import { Color, Column } from "@/types";
-import { useState } from "react";
+import { Color, Column, ColumnState } from "@/types";
+import { useActionState, useState } from "react";
 
 export default function ColumnForm({
     column,
@@ -38,6 +39,13 @@ export default function ColumnForm({
         }
     }
 
+    const isEditMode = Boolean(column);
+    const actionToUse = isEditMode ? editColumn : createColumn;
+    const [state, formAction, isPending] = useActionState<
+        ColumnState,
+        FormData
+    >(actionToUse, null);
+
     return (
         <DialogContent className="sm:max-w-sm">
             <DialogHeader>
@@ -47,13 +55,13 @@ export default function ColumnForm({
                     form below.
                 </DialogDescription>
             </DialogHeader>
-            <form>
-                {/* {state && !state.success && (
+            <form action={formAction}>
+                {state && !state.success && (
                     <p className="form-error mb-2">{state.message}</p>
                 )}
                 {column && (
                     <Input type="hidden" name="column-id" value={column.id} />
-                )} */}
+                )}
                 <FieldGroup>
                     <Field>
                         <FieldLabel htmlFor="name">
@@ -74,13 +82,13 @@ export default function ColumnForm({
                             onChange={(e) => setName(e.target.value)}
                             required
                         />
-                        {/* {state &&
+                        {state &&
                             !state.success &&
                             state.fieldErrors?.name?.[0] && (
-                                <p className="form-error">
-                                    {state.fieldErrors.name[0]}
-                                </p>
-                            )} */}
+                            <p className="form-error">
+                                {state.fieldErrors.name[0]}
+                            </p>
+                        )}
                     </Field>
                     <Field>
                         <FieldLabel htmlFor="color">
@@ -104,20 +112,22 @@ export default function ColumnForm({
                                 />
                             ))}
                         </RadioGroup>
-                        {/* {state &&
+                        {state &&
                             !state.success &&
                             state.fieldErrors?.color?.[0] && (
-                                <p className="form-error">
-                                    {state.fieldErrors.color[0]}
-                                </p>
-                            )} */}
+                            <p className="form-error">
+                                {state.fieldErrors.color[0]}
+                            </p>
+                        )}
                     </Field>
                 </FieldGroup>
                 <DialogFooter>
                     <DialogClose
                         render={<Button variant="outline">Cancel</Button>}
                     />
-                    <Button type="submit">Submit</Button>
+                    <Button type="submit" disabled={name === "" || isPending}>
+                        {isPending ? "Submitting..." : "Submit"}
+                    </Button>
                 </DialogFooter>
             </form>
         </DialogContent>

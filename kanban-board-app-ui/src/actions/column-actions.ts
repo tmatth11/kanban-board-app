@@ -1,0 +1,85 @@
+"use server";
+
+import { authorizedFetch } from "@/lib/api-client";
+import { toFirstFieldErrors } from "@/lib/helpers";
+import { Color, Column, ColumnState } from "@/types";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import z from "zod";
+
+const addColumnSchema = z.object({
+    name: z
+        .string()
+        .trim()
+        .min(1, "Column name cannot be empty.")
+        .max(75, "Column name must not exceed 75 characters."),
+    color: z.enum(Color, {
+        message: "Please select a valid label color",
+    }),
+});
+
+export async function createColumn(prevState: ColumnState, formData: FormData):Promise<ColumnState> {
+    // Validate fields
+    const validatedFields = addColumnSchema.safeParse({
+        name: formData.get("name"),
+        color: formData.get("color"),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: "Please check your input and try again.",
+            fieldErrors: toFirstFieldErrors(validatedFields.error),
+        };
+    }
+
+    // Send request to create column
+    const result = await authorizedFetch<Column>("api/Column", {
+        method: "POST",
+        body: JSON.stringify(validatedFields.data),
+    });
+
+    if (result.success) {
+        revalidatePath("/boards");
+    }
+
+    return result;
+}
+
+const editColumnSchema = addColumnSchema.extend({
+    columnId: z.string().min(1, "Column ID is required."),
+});
+
+export async function editColumn(prevState: ColumnState, formData: FormData): Promise<ColumnState> {
+    // Validate fields
+    const validatedFields = editColumnSchema.safeParse({
+        columnId: formData.get("column-id"),
+        name: formData.get("name"),
+        color: formData.get("color"),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            success: false,
+            message: "Please check your input and try again.",
+            fieldErrors: toFirstFieldErrors(validatedFields.error),
+        };
+    }
+
+    const { columnId, name, color } = validatedFields.data;
+
+    // Send PUT request to modify column
+    const result = await authorizedFetch<Column>(
+        `/api/Column/${encodeURIComponent(columnId)}`,
+        {
+            method: "PUT",
+            body: JSON.stringify({ name, color }),
+        },
+    );
+
+    if (result.success) {
+        revalidatePath("/boards");
+    }
+
+    return result;
+}
