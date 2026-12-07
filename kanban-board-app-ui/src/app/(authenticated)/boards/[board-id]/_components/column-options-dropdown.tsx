@@ -1,28 +1,57 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { EllipsisVertical } from "lucide-react";
+import { Column } from "@/types";
+import { useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import ColumnForm from "./column-form";
 
-export default function ColumnOptionsDropdown() {
+export default function ColumnOptionsDropdown({ column }: { column: Column }) {
+    const [editOpen, setEditOpen] = useState(false);
+    
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger
-                render={
-                    <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label="Column options"
-                    />
-                }
-            >
-                <EllipsisVertical aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-                <DropdownMenuGroup>
-                    <DropdownMenuLabel>Column options</DropdownMenuLabel>
-                </DropdownMenuGroup>
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <>
+            <DropdownMenu>
+                <DropdownMenuTrigger
+                    render={
+                        <Button
+                            variant="outline"
+                            size="icon-sm"
+                            aria-label="Column options"
+                        />
+                    }
+                >
+                    <EllipsisVertical aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuGroup>
+                        <DropdownMenuLabel>Column options</DropdownMenuLabel>
+                        <DropdownMenuItem
+                            className="cursor-pointer"
+                            onClick={() => setEditOpen(true)}
+                        >
+                            Edit column
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+                <ColumnForm
+                    open={editOpen}
+                    column={column}
+                    onSuccess={() => setEditOpen(false)}
+                />
+            </Dialog>
+        </>
     );
 }

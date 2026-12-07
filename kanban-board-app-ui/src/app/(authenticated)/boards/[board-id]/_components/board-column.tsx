@@ -11,7 +11,7 @@ export default function BoardColumn({ column }: { column: Column }) {
                     <div className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}></div>
                     <p className="text-muted-foreground">{column.name} ({column.boardTasks.length})</p>
                 </div>
-                <ColumnOptionsDropdown />
+                <ColumnOptionsDropdown column={column} />
             </div>
         </div>
     );
