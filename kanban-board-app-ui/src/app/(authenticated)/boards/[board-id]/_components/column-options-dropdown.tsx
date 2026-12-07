@@ -42,7 +42,7 @@ export default function ColumnOptionsDropdown({ column }: { column: Column }) {
                         >
                             Edit column
                         </DropdownMenuItem>
-                        <DeleteColumnOption />
+                        <DeleteColumnOption columnId={column.id} />
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>

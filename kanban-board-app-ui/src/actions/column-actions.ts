@@ -14,19 +14,22 @@ const columnSchema = z.object({
         .max(75, "Column name must not exceed 75 characters."),
     color: z.enum(Color, {
         message: "Please select a valid label color",
-    })
+    }),
 });
 
 const addColumnSchema = columnSchema.extend({
     boardId: z.uuid("Board ID is required."),
 });
 
-export async function createColumn(prevState: ColumnState, formData: FormData):Promise<ColumnState> {
+export async function createColumn(
+    prevState: ColumnState,
+    formData: FormData,
+): Promise<ColumnState> {
     // Validate fields
     const validatedFields = addColumnSchema.safeParse({
         name: formData.get("name"),
         color: formData.get("color"),
-        boardId: formData.get("board-id")
+        boardId: formData.get("board-id"),
     });
 
     if (!validatedFields.success) {
@@ -54,7 +57,10 @@ const editColumnSchema = columnSchema.extend({
     columnId: z.string().min(1, "Column ID is required."),
 });
 
-export async function editColumn(prevState: ColumnState, formData: FormData): Promise<ColumnState> {
+export async function editColumn(
+    prevState: ColumnState,
+    formData: FormData,
+): Promise<ColumnState> {
     // Validate fields
     const validatedFields = editColumnSchema.safeParse({
         columnId: formData.get("column-id"),
@@ -83,6 +89,22 @@ export async function editColumn(prevState: ColumnState, formData: FormData): Pr
 
     if (result.success) {
         revalidatePath("/boards");
+    }
+
+    return result;
+}
+
+export async function deleteColumn(columnId: string, boardId: string) {
+    // Send DELETE request to remove column
+    const result = await authorizedFetch<Column>(
+        `/api/Column/${encodeURIComponent(columnId)}`,
+        {
+            method: "DELETE",
+        },
+    );
+
+    if (result.success) {
+        revalidatePath(`/boards/${boardId}`);
     }
 
     return result;
