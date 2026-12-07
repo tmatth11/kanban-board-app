@@ -85,7 +85,7 @@ export async function editColumn(
     return result;
 }
 
-export async function deleteColumn(columnId: string, boardId: string) {
+export async function deleteColumn(columnId: string) {
     // Send DELETE request to remove column
     const result = await authorizedFetch<Column>(
         `/api/Column/${encodeURIComponent(columnId)}`,
