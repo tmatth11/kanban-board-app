@@ -25,7 +25,7 @@ export default function ColumnForm({
 }: {
     column?: Column;
     open: boolean;
-    onSuccess?: () => void;
+    onSuccess?: (column: Column) => void;
 }) {
     const isEditMode = Boolean(column);
     const actionToUse = isEditMode ? editColumn : createColumn;
@@ -55,7 +55,7 @@ export default function ColumnForm({
     useEffect(() => {
         if (state?.success && state !== handledStateRef.current) {
             handledStateRef.current = state;
-            onSuccess?.();
+            onSuccess?.(state.data);
         }
     }, [state, onSuccess]);
 

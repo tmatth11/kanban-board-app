@@ -3,9 +3,11 @@
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import ColumnForm from "./column-form";
 import { useState } from "react";
+import { useBoardColumns } from "./board-columns-provider";
 
 export function NewColumnDialog() {
     const [open, setOpen] = useState(false);
+    const { addColumn } = useBoardColumns();
     
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -14,7 +16,10 @@ export function NewColumnDialog() {
             >
                 + New Column
             </DialogTrigger>
-            <ColumnForm open={open} onSuccess={() => setOpen(false)} />
+            <ColumnForm open={open} onSuccess={(column) => {
+                addColumn(column);
+                setOpen(false);
+            }} />
         </Dialog>
     );
 }

@@ -75,3 +75,11 @@ export type RefreshResult = {
 };
 
 export type ColumnState = ActionResult<Column> | null;
+
+export type BoardColumnsContextValue = {
+    columns: Column[];
+    addColumn: (column: Column) => void;
+    updateColumn: (column: Column) => void;
+    removeColumn: (columnId: string) => void;
+    reorderColumns: (next: Column[], moveId: string) => Promise<string | null>;
+};
