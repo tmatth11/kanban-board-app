@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@source inline("bg-{gray,red,orange,yellow,green,blue,purple}-500");
+@source inline("{,focus-visible:,data-checked:}border-{gray,red,orange,yellow,green,blue,purple}-500");
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -146,6 +149,10 @@
 
     .top-bar {
         @apply bg-card p-4 border-b;
+    }
+
+    .board-column {
+        @apply border-primary w-full border-b p-2 last:border-b-0 md:w-1/2 md:shrink-0 md:border-r md:border-b-0 md:last:border-r-0 lg:w-1/3;
     }
 }
 

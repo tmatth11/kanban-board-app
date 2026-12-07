@@ -1,6 +1,7 @@
 "use server";
 
 import { authorizedFetch } from "@/lib/api-client";
+import { toFirstFieldErrors } from "@/lib/helpers";
 import { BoardState, BoardSummary } from "@/types";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -19,19 +20,6 @@ const addBoardSchema = z.object({
         .max(75, "Board name must not exceed 75 characters."),
     description: convertEmptyToNull,
 });
-
-function toFirstFieldErrors<T>(error: z.ZodError<T>): Record<string, string[]> {
-    const { fieldErrors } = z.flattenError(error);
-    const result: Record<string, string[]> = {};
-
-    for (const [key, messages] of Object.entries(fieldErrors)) {
-        if (Array.isArray(messages) && messages[0]) {
-            result[key] = [messages[0]];
-        }
-    }
-
-    return result;
-}
 
 export async function createBoard(prevState: BoardState, formData: FormData): Promise<BoardState> {
     // Validate fields

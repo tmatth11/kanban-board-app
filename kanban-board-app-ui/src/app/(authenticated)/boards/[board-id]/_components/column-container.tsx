@@ -1,5 +1,6 @@
 import { Column } from "@/types";
 import BoardColumn from "./board-column";
+import { NewColumnDialog } from "./new-column-dialog";
 
 export default function ColumnContainer({ columns }: { columns: Column[] }) {
     return (
@@ -8,6 +9,7 @@ export default function ColumnContainer({ columns }: { columns: Column[] }) {
                 {columns.map((column) => (
                     <BoardColumn key={column.id} column={column} />
                 ))}
+                <NewColumnDialog />
             </div>
         </div>
     );
