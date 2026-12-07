@@ -1,15 +1,40 @@
 import { Column } from "@/types";
 import ColumnOptionsDropdown from "./column-options-dropdown";
 import { colorMap } from "@/constants";
+import { useSortable } from "@dnd-kit/react/sortable";
+import { GripVertical } from "lucide-react";
 
-export default function BoardColumn({ column }: { column: Column }) {
+export default function BoardColumn({
+    column,
+    index,
+}: {
+    column: Column;
+    index: number;
+}) {
+    const { ref, handleRef, isDragging } = useSortable({
+        id: column.id,
+        index,
+    });
+
     return (
-        <div className="board-column">
+        <div ref={ref} className={`board-column ${isDragging ? "opacity-60" : ""}`}>
             {/* Column Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <div className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}></div>
-                    <p className="text-muted-foreground">{column.name} ({column.boardTasks.length})</p>
+                    <button
+                        ref={handleRef}
+                        type="button"
+                        aria-label="Drag column"
+                        className="cursor-grab touch-none"
+                    >
+                        <GripVertical size={16} />
+                    </button>
+                    <div
+                        className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}
+                    ></div>
+                    <p className="text-muted-foreground">
+                        {column.name} ({column.boardTasks.length})
+                    </p>
                 </div>
                 <ColumnOptionsDropdown column={column} />
             </div>

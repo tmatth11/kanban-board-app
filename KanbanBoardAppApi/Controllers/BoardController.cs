@@ -55,6 +55,8 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
                 b.CreatedAt,
                 b.Columns
                     .OrderBy(c => c.Position)
+                    .ThenBy(c => c.CreatedAt)
+                    .ThenBy(c => c.Id)
                     .Select(c => new ColumnResponse(
                         c.Id,
                         c.Name,

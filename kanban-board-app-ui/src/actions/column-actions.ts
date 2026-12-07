@@ -3,7 +3,6 @@
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
 import { Color, Column, ColumnState } from "@/types";
-import { revalidatePath } from "next/cache";
 import z from "zod";
 
 const columnSchema = z.object({
@@ -46,10 +45,6 @@ export async function createColumn(
         body: JSON.stringify(validatedFields.data),
     });
 
-    if (result.success) {
-        revalidatePath("/boards");
-    }
-
     return result;
 }
 
@@ -87,14 +82,10 @@ export async function editColumn(
         },
     );
 
-    if (result.success) {
-        revalidatePath("/boards");
-    }
-
     return result;
 }
 
-export async function deleteColumn(columnId: string, boardId: string) {
+export async function deleteColumn(columnId: string) {
     // Send DELETE request to remove column
     const result = await authorizedFetch<Column>(
         `/api/Column/${encodeURIComponent(columnId)}`,
@@ -103,9 +94,18 @@ export async function deleteColumn(columnId: string, boardId: string) {
         },
     );
 
-    if (result.success) {
-        revalidatePath(`/boards/${boardId}`);
-    }
+    return result;
+}
+
+export async function moveColumn(moveId: string, newPosition: number) {
+    // Send PATCH request to move column
+    const result = await authorizedFetch<Column>(
+        `/api/Column/${encodeURIComponent(moveId)}/move`,
+        {
+            method: "PATCH",
+            body: JSON.stringify({ newPosition }),
+        },
+    );
 
     return result;
 }

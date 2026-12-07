@@ -11,3 +11,5 @@ export const colorMap: Record<Color, string> = {
     [Color.Blue]: "blue-500",
     [Color.Purple]: "purple-500",
 };
+
+export const POSITION_GAP = 1000;

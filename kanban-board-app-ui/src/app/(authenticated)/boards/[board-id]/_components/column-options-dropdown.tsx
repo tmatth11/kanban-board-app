@@ -15,10 +15,12 @@ import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import ColumnForm from "./column-form";
 import DeleteColumnOption from "./delete-column-option";
+import { useBoardColumns } from "./board-columns-provider";
 
 export default function ColumnOptionsDropdown({ column }: { column: Column }) {
     const [editOpen, setEditOpen] = useState(false);
-    
+    const { updateColumn } = useBoardColumns();
+
     return (
         <>
             <DropdownMenu>
@@ -46,12 +48,15 @@ export default function ColumnOptionsDropdown({ column }: { column: Column }) {
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
-            
+
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
                 <ColumnForm
                     open={editOpen}
                     column={column}
-                    onSuccess={() => setEditOpen(false)}
+                    onSuccess={(updated) => {
+                        updateColumn(updated);
+                        setEditOpen(false);
+                    }}
                 />
             </Dialog>
         </>

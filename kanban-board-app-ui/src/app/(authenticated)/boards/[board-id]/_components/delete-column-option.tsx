@@ -2,18 +2,18 @@
 
 import { deleteColumn } from "@/actions/column-actions";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { useParams } from "next/navigation";
 import { useTransition } from "react";
+import { useBoardColumns } from "./board-columns-provider";
 
 export default function LogOutOption({ columnId }: { columnId: string }) {
     const [isPending, startTransition] = useTransition();
-
-    const params = useParams<{ "board-id": string }>();
-    const boardId = params["board-id"];
+    const { removeColumn } = useBoardColumns();
 
     const handleLogout = () => {
         startTransition(async () => {
-            await deleteColumn(columnId, boardId);
+            const result = await deleteColumn(columnId);
+
+            if (result.success) removeColumn(columnId);
         });
     };
 
