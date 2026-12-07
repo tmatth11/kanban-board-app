@@ -22,13 +22,14 @@ export function useBoardColumns() {
 
 // Calculates the position of the moved column
 function computePosition(next: Column[], index: number) {
+    if (next.length === 1) return POSITION_GAP;
+
     // Index of column to the left of moved column
     const prev = next[index - 1]?.position;
     // Index of column to the right of moved column
-    const after = next[index - 1]?.position;
+    const after = next[index + 1]?.position;
 
-    // There are no columns before or after the moved column
-    if (prev === undefined && after === undefined) return POSITION_GAP;
+    console.log(`prev = ${prev}, after = ${after}`)
 
     // There are no columns before the moved column
     if (prev === undefined) return after! / 2;
