@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { colorMap } from "@/constants";
 import { Color, Column, ColumnState } from "@/types";
-import { useActionState, useState } from "react";
+import { useParams } from "next/navigation";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 export default function ColumnForm({
     column,
@@ -26,25 +27,40 @@ export default function ColumnForm({
     open: boolean;
     onSuccess?: () => void;
 }) {
-    const [name, setName] = useState<string>(column?.name ?? "");
-    const [color, setColor] = useState<Color>(column?.color ?? Color.Gray);
-    const [wasOpen, setWasOpen] = useState(open);
-
-    // Reset the form whenever the dialog goes from open to closed
-    if (open !== wasOpen) {
-        setWasOpen(open);
-        if (!open) {
-            setName(column?.name ?? "");
-            setColor(column?.color ?? Color.Gray);
-        }
-    }
-
     const isEditMode = Boolean(column);
     const actionToUse = isEditMode ? editColumn : createColumn;
     const [state, formAction, isPending] = useActionState<
         ColumnState,
         FormData
     >(actionToUse, null);
+
+    const [name, setName] = useState<string>(column?.name ?? "");
+    const [color, setColor] = useState<Color>(column?.color ?? Color.Gray);
+    const [wasOpen, setWasOpen] = useState(open);
+    const [dismissedState, setDismissedState] = useState<ColumnState>(null);
+
+    if (open !== wasOpen) {
+        setWasOpen(open);
+        if (!open) {
+            setName(column?.name ?? "");
+            setColor(column?.color ?? Color.Gray);
+            setDismissedState(state);
+        }
+    }
+
+    const visibleState = state === dismissedState ? null : state;
+
+    const handledStateRef = useRef<ColumnState>(null);
+
+    useEffect(() => {
+        if (state?.success && state !== handledStateRef.current) {
+            handledStateRef.current = state;
+            onSuccess?.();
+        }
+    }, [state, onSuccess]);
+
+    const params = useParams<{ "board-id": string }>();
+    const boardId = params["board-id"];
 
     return (
         <DialogContent className="sm:max-w-sm">
@@ -56,12 +72,13 @@ export default function ColumnForm({
                 </DialogDescription>
             </DialogHeader>
             <form action={formAction}>
-                {state && !state.success && (
-                    <p className="form-error mb-2">{state.message}</p>
+                {visibleState && !visibleState.success && (
+                    <p className="form-error mb-2">{visibleState.message}</p>
                 )}
                 {column && (
                     <Input type="hidden" name="column-id" value={column.id} />
                 )}
+                {!isEditMode && <Input type="hidden" name="board-id" value={boardId} />}
                 <FieldGroup>
                     <Field>
                         <FieldLabel htmlFor="name">
@@ -82,11 +99,11 @@ export default function ColumnForm({
                             onChange={(e) => setName(e.target.value)}
                             required
                         />
-                        {state &&
-                            !state.success &&
-                            state.fieldErrors?.name?.[0] && (
+                        {visibleState &&
+                            !visibleState.success &&
+                            visibleState.fieldErrors?.name?.[0] && (
                             <p className="form-error">
-                                {state.fieldErrors.name[0]}
+                                {visibleState.fieldErrors.name[0]}
                             </p>
                         )}
                     </Field>
@@ -97,7 +114,7 @@ export default function ColumnForm({
                         <RadioGroup
                             className="flex justify-center gap-2 pb-4"
                             name="color"
-                            defaultValue={column?.color ?? Color.Gray}
+                            value={color}
                             onValueChange={(value) => setColor(value as Color)}
                             required
                         >
@@ -112,11 +129,11 @@ export default function ColumnForm({
                                 />
                             ))}
                         </RadioGroup>
-                        {state &&
-                            !state.success &&
-                            state.fieldErrors?.color?.[0] && (
+                        {visibleState &&
+                            !visibleState.success &&
+                            visibleState.fieldErrors?.color?.[0] && (
                             <p className="form-error">
-                                {state.fieldErrors.color[0]}
+                                {visibleState.fieldErrors.color[0]}
                             </p>
                         )}
                     </Field>

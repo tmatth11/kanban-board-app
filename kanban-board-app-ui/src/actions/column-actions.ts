@@ -4,10 +4,9 @@ import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
 import { Color, Column, ColumnState } from "@/types";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import z from "zod";
 
-const addColumnSchema = z.object({
+const columnSchema = z.object({
     name: z
         .string()
         .trim()
@@ -15,7 +14,11 @@ const addColumnSchema = z.object({
         .max(75, "Column name must not exceed 75 characters."),
     color: z.enum(Color, {
         message: "Please select a valid label color",
-    }),
+    })
+});
+
+const addColumnSchema = columnSchema.extend({
+    boardId: z.uuid("Board ID is required."),
 });
 
 export async function createColumn(prevState: ColumnState, formData: FormData):Promise<ColumnState> {
@@ -23,6 +26,7 @@ export async function createColumn(prevState: ColumnState, formData: FormData):P
     const validatedFields = addColumnSchema.safeParse({
         name: formData.get("name"),
         color: formData.get("color"),
+        boardId: formData.get("board-id")
     });
 
     if (!validatedFields.success) {
@@ -34,7 +38,7 @@ export async function createColumn(prevState: ColumnState, formData: FormData):P
     }
 
     // Send request to create column
-    const result = await authorizedFetch<Column>("api/Column", {
+    const result = await authorizedFetch<Column>("/api/Column", {
         method: "POST",
         body: JSON.stringify(validatedFields.data),
     });
@@ -46,7 +50,7 @@ export async function createColumn(prevState: ColumnState, formData: FormData):P
     return result;
 }
 
-const editColumnSchema = addColumnSchema.extend({
+const editColumnSchema = columnSchema.extend({
     columnId: z.string().min(1, "Column ID is required."),
 });
 
