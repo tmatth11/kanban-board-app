@@ -14,6 +14,7 @@ import { Column } from "@/types";
 import { useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import ColumnForm from "./column-form";
+import DeleteColumnOption from "./delete-column-option";
 
 export default function ColumnOptionsDropdown({ column }: { column: Column }) {
     const [editOpen, setEditOpen] = useState(false);
@@ -41,6 +42,7 @@ export default function ColumnOptionsDropdown({ column }: { column: Column }) {
                         >
                             Edit column
                         </DropdownMenuItem>
+                        <DeleteColumnOption columnId={column.id} />
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>

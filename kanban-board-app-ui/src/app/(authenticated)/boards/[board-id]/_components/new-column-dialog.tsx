@@ -10,7 +10,7 @@ export function NewColumnDialog() {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
-                className="board-column bg-sidebar-ring flex items-center justify-center text-xl font-semibold"
+                className="board-column bg-sidebar-ring flex items-center justify-center text-xl font-semibold grow"
             >
                 + New Column
             </DialogTrigger>
