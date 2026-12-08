@@ -1,9 +1,15 @@
 "use client";
 
 import { moveColumn } from "@/actions/column-actions";
+import { moveBoardTask } from "@/actions/task-actions";
 import { POSITION_GAP } from "@/constants";
-import { BoardColumnsContextValue, Column } from "@/types";
-import { createContext, useContext, useState } from "react";
+import {
+    BoardColumnsContextValue,
+    BoardTaskDetails,
+    BoardTasks,
+    Column,
+} from "@/types";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const BoardColumnsContext = createContext<BoardColumnsContextValue | null>(
     null,
@@ -21,25 +27,31 @@ export function useBoardColumns() {
 }
 
 // Calculates the position of the moved column
-function computePosition(next: Column[], index: number) {
-    if (next.length === 1) return POSITION_GAP;
+function computePosition(items: { position: number }[], index: number) {
+    // Index of item to the left of moved item
+    const prev = items[index - 1]?.position;
+    // Index of column to the right of moved column/ board task
+    const after = items[index + 1]?.position;
 
-    // Index of column to the left of moved column
-    const prev = next[index - 1]?.position;
-    // Index of column to the right of moved column
-    const after = next[index + 1]?.position;
-
-    console.log(`prev = ${prev}, after = ${after}`)
-
-    // There are no columns before the moved column
+    // There are no items before the moved item
     if (prev === undefined) return after! / 2;
 
-    // There are no columns after the moved column
+    // There are no items after the moved item
     if (after === undefined) return prev + POSITION_GAP;
 
-    // There are columns before and after the moved column
+    // There are items before and after the moved item
     return (prev + after) / 2;
 }
+
+// Convert board task detail object to board task summary object
+const toSummary = (t: BoardTaskDetails): BoardTasks => ({
+    id: t.id,
+    columnId: t.columnId,
+    title: t.title,
+    position: t.position,
+    completedSubtasksCount: t.subtasks.filter((s) => s.isCompleted).length,
+    totalSubtasksCount: t.subtasks.length,
+});
 
 export default function BoardColumnsProvider({
     initialColumns,
@@ -49,6 +61,11 @@ export default function BoardColumnsProvider({
     children: React.ReactNode;
 }) {
     const [columns, setColumns] = useState(initialColumns);
+    const columnsRef = useRef(columns);
+
+    useEffect(() => {
+        columnsRef.current = columns;
+    });
 
     const addColumn = (column: Column) => {
         setColumns((cols) => [...cols, column]);
@@ -89,6 +106,81 @@ export default function BoardColumnsProvider({
         return null;
     };
 
+    const addTask = (task: BoardTaskDetails) =>
+        setColumns((cols) =>
+            cols.map((c) =>
+                c.id === task.columnId
+                    ? { ...c, boardTasks: [...c.boardTasks, toSummary(task)] }
+                    : c,
+            ),
+        );
+
+    const updateTask = (taskId: string, patch: Partial<BoardTasks>) =>
+        setColumns((cols) =>
+            cols.map((c) => ({
+                ...c,
+                boardTasks: c.boardTasks.map((t) =>
+                    t.id === taskId ? { ...t, ...patch } : t,
+                ),
+            })),
+        );
+
+    const removeTask = (taskId: string) =>
+        setColumns((cols) =>
+            cols.map((c) => ({
+                ...c,
+                boardTasks: c.boardTasks.filter((t) => t.id !== taskId),
+            })),
+        );
+
+    const commitTaskMove = async (taskId: string, snapshot: Column[]) => {
+        const current = columnsRef.current;
+        
+        // Find column ID that contains the board task the user has moved
+        const target = current.find((c) =>
+            c.boardTasks.some((t) => t.id == taskId),
+        );
+
+        if (!target) return;
+
+        // Find index of the moved board task in the column
+        const index = target.boardTasks.findIndex((t) => t.id === taskId);
+
+        // Check if the board task is still in the column
+        const origin = snapshot.find((c) =>
+            c.boardTasks.some((t) => t.id === taskId),
+        );
+
+        // Check if the board task actually moved in the column
+        const originIndex = origin?.boardTasks.findIndex(
+            (t) => t.id === taskId,
+        );
+
+        // Exit early if board task hasn't changed position
+        if (origin?.id && originIndex === index) return;
+
+        // Calculate new position of moved board task
+        const newPosition = computePosition(target.boardTasks, index);
+
+        // Update column position in state
+        setColumns((cols) =>
+            cols.map((c) => ({
+                ...c,
+                boardTasks: c.boardTasks.map((t) =>
+                    t.id === taskId
+                        ? { ...t, columnId: target.id, position: newPosition }
+                        : t,
+                ),
+            })),
+        );
+
+        // Execute server action to move board task
+        const result = await moveBoardTask(taskId, target.id, newPosition);
+        if (!result.success) {
+            setColumns(snapshot);
+        }
+    };
+
     return (
         <BoardColumnsContext.Provider
             value={{
@@ -96,7 +188,12 @@ export default function BoardColumnsProvider({
                 addColumn,
                 updateColumn,
                 removeColumn,
-                reorderColumns
+                reorderColumns,
+                setColumns,
+                addTask,
+                updateTask,
+                removeTask,
+                commitTaskMove
             }}
         >
             {children}

@@ -171,13 +171,17 @@ export async function deleteBoardTask(boardTaskId: string) {
     return result;
 }
 
-export async function moveBoardTask(moveId: string, newPosition: number) {
+export async function moveBoardTask(
+    taskId: string,
+    targetColumnId: string,
+    newPosition: number,
+) {
     // Send PATCH request to move boardTask
     const result = await authorizedFetch<BoardTaskDetails>(
-        `/api/BoardTask/${encodeURIComponent(moveId)}/move`,
+        `/api/BoardTask/${encodeURIComponent(taskId)}/move`,
         {
             method: "PATCH",
-            body: JSON.stringify({ newPosition }),
+            body: JSON.stringify({ targetColumnId, newPosition }),
         },
     );
 
