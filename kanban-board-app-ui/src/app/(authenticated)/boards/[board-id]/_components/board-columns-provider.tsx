@@ -33,6 +33,9 @@ function computePosition(items: { position: number }[], index: number) {
     // Index of column to the right of moved column/ board task
     const after = items[index + 1]?.position;
 
+    // There are no items before and after the moved item
+    if (prev === undefined && after === undefined) return POSITION_GAP;
+
     // There are no items before the moved item
     if (prev === undefined) return after! / 2;
 
@@ -157,7 +160,7 @@ export default function BoardColumnsProvider({
         );
 
         // Exit early if board task hasn't changed position
-        if (origin?.id && originIndex === index) return;
+        if (origin?.id === target.id && originIndex === index) return;
 
         // Calculate new position of moved board task
         const newPosition = computePosition(target.boardTasks, index);

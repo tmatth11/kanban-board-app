@@ -1,3 +1,5 @@
+"use server";
+
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
 import { BoardTaskDetails, BoardTaskState, DeleteState } from "@/types";

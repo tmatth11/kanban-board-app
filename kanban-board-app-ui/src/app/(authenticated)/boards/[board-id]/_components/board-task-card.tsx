@@ -20,7 +20,7 @@ export default function BoardTaskCard({
     return (
         <div
             ref={ref}
-            className={`bg-muted flex w-1/3 flex-col gap-2 rounded-md p-2 break-all ${isDragging ? "opacity-60" : ""}`}
+            className={`bg-muted flex md:w-1/2 w-full flex-col gap-2 rounded-md p-2 break-all ${isDragging ? "opacity-60" : ""}`}
         >
             <button
                 ref={handleRef}

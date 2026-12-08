@@ -34,7 +34,7 @@ export default function ColumnContainer() {
                         // Return columns with updated board tasks
                         return cols.map((c) => ({
                             ...c,
-                            boardTasks: next[c.id],
+                            boardTasks: next[c.id].map((t) => ({ ...t, columnId: c.id })),
                         }));
                     });
                 }}
@@ -49,6 +49,7 @@ export default function ColumnContainer() {
 
                     if (source.type === "item") {
                         commitTaskMove(String(source.id), snapshot.current);
+                        return;
                     }
 
                     // Grab new columns array
