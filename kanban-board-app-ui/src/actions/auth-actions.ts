@@ -112,3 +112,9 @@ export async function logOutUser() {
 
     redirect("/");
 }
+
+export async function getAccessToken() {
+    const cookieStore = await cookies();
+    
+    return cookieStore.get("accessToken")?.value;
+}
