@@ -83,3 +83,25 @@ export type BoardColumnsContextValue = {
     removeColumn: (columnId: string) => void;
     reorderColumns: (next: Column[], moveId: string) => Promise<string | null>;
 };
+
+export type Subtask = {
+    id: string;
+    boardTaskId: string;
+    name: string;
+    isCompleted: boolean;
+    position: number;
+};
+
+export type BoardTaskDetails = {
+    id: string;
+    columnId: string;
+    title: string;
+    description?: string;
+    position: number;
+    createdAt: string;
+    subtasks: Subtask[];
+};
+
+export type BoardTaskState = ActionResult<BoardTaskDetails> | null;
+
+export type DeleteState = ActionResult | null;
