@@ -67,7 +67,7 @@ export default function ColumnContainer() {
                     reorderColumns(next, String(source.id));
                 }}
             >
-                <div className="flex min-h-full w-full flex-col md:w-max md:min-w-full md:flex-row">
+                <div className="flex min-h-full w-full flex-col md:flex-row">
                     {columns.map((column, index) => (
                         <BoardColumn
                             key={column.id}
