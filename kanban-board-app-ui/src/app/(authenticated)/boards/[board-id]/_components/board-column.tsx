@@ -42,7 +42,7 @@ export default function BoardColumn({
                 <ColumnOptionsDropdown column={column} />
             </div>
             {/* Task list */}
-            <div className="flex flex-col items-center gap-2 mt-4">
+            <div className="flex flex-col items-center gap-2 mt-4 p-2">
                 {column.boardTasks.map((task, taskIndex) => (
                     <BoardTaskCard key={task.id} task={task} index={taskIndex} />
                 ))}
