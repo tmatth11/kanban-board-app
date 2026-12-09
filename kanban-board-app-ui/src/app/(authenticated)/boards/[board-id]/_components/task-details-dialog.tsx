@@ -31,8 +31,8 @@ export default function TaskDetailsDialog({
         let cancelled = false;
 
         async function fetchBoardTask() {
-            if (cancelled) return;
             const result = await getBoardTask(taskId);
+            if (cancelled) return;
             
             if (result.success) {
                 setTask(result.data);
@@ -49,11 +49,11 @@ export default function TaskDetailsDialog({
         };
     }, [open, taskId]);
 
+    if (errorMessage) return <p className="form-error">{errorMessage}</p>;
+
     if (!task) {
         return <p className="text-center">Loading...</p>;
     }
-
-    if (errorMessage) return <p className="form-error">{errorMessage}</p>;
 
     return (
         <>
