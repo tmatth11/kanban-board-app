@@ -6,10 +6,11 @@ import {
 import { useBoardColumns } from "./board-columns-provider";
 import { useEffect, useState } from "react";
 import { getBoardTask } from "@/actions/task-actions";
-import { BoardTaskDetails } from "@/types";
+import { BoardTaskDetails, Subtask } from "@/types";
 import { Button } from "@/components/ui/button";
 import TitleForm from "./title-form";
 import DescriptionForm from "./description-form";
+import SubtaskList from "./subtask-list";
 
 export default function TaskDetailsDialog({
     open,
@@ -24,7 +25,8 @@ export default function TaskDetailsDialog({
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [task, setTask] = useState<BoardTaskDetails | null>(null);
     const [titleFormOpen, setTitleFormOpen] = useState<boolean>(false);
-    const [descriptionFormOpen, setDescriptionFormOpen] = useState<boolean>(false);
+    const [descriptionFormOpen, setDescriptionFormOpen] =
+        useState<boolean>(false);
 
     useEffect(() => {
         if (!open) return;
@@ -33,7 +35,7 @@ export default function TaskDetailsDialog({
         async function fetchBoardTask() {
             const result = await getBoardTask(taskId);
             if (cancelled) return;
-            
+
             if (result.success) {
                 setTask(result.data);
                 setErrorMessage(null);
@@ -54,6 +56,14 @@ export default function TaskDetailsDialog({
     if (!task) {
         return <p className="text-center">Loading...</p>;
     }
+
+    const applySubtasks = (next: Subtask[]) => {
+        setTask({ ...task, subtasks: next });
+        updateTask(taskId, {
+            completedSubtasksCount: next.filter((s) => s.isCompleted).length,
+            totalSubtasksCount: next.length,
+        });
+    };
 
     return (
         <>
@@ -94,7 +104,9 @@ export default function TaskDetailsDialog({
                         />
                     ) : (
                         <>
-                            <DialogDescription>{task.description}</DialogDescription>
+                            <DialogDescription>
+                                {task.description}
+                            </DialogDescription>
                             <Button
                                 className="w-fit"
                                 variant="secondary"
@@ -106,6 +118,7 @@ export default function TaskDetailsDialog({
                     )}
                 </div>
             </DialogHeader>
+            <SubtaskList taskId={task.id} subtasks={task.subtasks} onChange={applySubtasks} />
         </>
     );
 }
