@@ -110,3 +110,5 @@ export type BoardTaskDetails = {
 };
 
 export type BoardTaskState = ActionResult<BoardTaskDetails> | null;
+
+export type SubtaskState = ActionResult<Subtask> | null;
