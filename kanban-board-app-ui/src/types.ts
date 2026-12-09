@@ -110,5 +110,3 @@ export type BoardTaskDetails = {
 };
 
 export type BoardTaskState = ActionResult<BoardTaskDetails> | null;
-
-export type DeleteState = ActionResult | null;

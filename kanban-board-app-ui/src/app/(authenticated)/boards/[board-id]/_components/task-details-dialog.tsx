@@ -1,0 +1,87 @@
+import {
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { useBoardColumns } from "./board-columns-provider";
+import { useEffect, useState } from "react";
+import { getBoardTask } from "@/actions/task-actions";
+import { BoardTaskDetails } from "@/types";
+import { Button } from "@/components/ui/button";
+import TitleForm from "./title-form";
+
+export default function TaskDetailsDialog({
+    open,
+    onDelete,
+    taskId,
+}: {
+    open: boolean;
+    onDelete: () => void;
+    taskId: string;
+}) {
+    const { updateTask } = useBoardColumns();
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [task, setTask] = useState<BoardTaskDetails | null>(null);
+    const [titleFormOpen, setTitleFormOpen] = useState<boolean>(false);
+
+    useEffect(() => {
+        if (!open) return;
+        let cancelled = false;
+
+        async function fetchBoardTask() {
+            if (cancelled) return;
+            const result = await getBoardTask(taskId);
+            
+            if (result.success) {
+                setTask(result.data);
+                setErrorMessage(null);
+            } else {
+                setErrorMessage(result.message);
+            }
+        }
+
+        fetchBoardTask();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [open, taskId]);
+
+    if (!task) {
+        return <p className="text-center">Loading...</p>;
+    }
+
+    if (errorMessage) return <p className="form-error">{errorMessage}</p>;
+
+    return (
+        <>
+            <DialogHeader>
+                <div className="flex flex-col gap-2 p-2">
+                    {titleFormOpen ? (
+                        <TitleForm
+                            task={task}
+                            onSuccess={(updated) => {
+                                setTask(updated);
+                                updateTask(taskId, { title: updated.title });
+                                setTitleFormOpen(false);
+                            }}
+                            onCancel={() => setTitleFormOpen(false)}
+                        />
+                    ) : (
+                        <>
+                            <DialogTitle>{task.title}</DialogTitle>
+                            <Button
+                                className="w-fit"
+                                variant="secondary"
+                                onClick={() => setTitleFormOpen(true)}
+                            >
+                                Edit title
+                            </Button>
+                        </>
+                    )}
+                </div>
+                <DialogDescription>{task.description}</DialogDescription>
+            </DialogHeader>
+        </>
+    );
+}

@@ -2,7 +2,7 @@
 
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
-import { BoardTaskDetails, BoardTaskState, DeleteState } from "@/types";
+import { BoardTaskDetails, BoardTaskState } from "@/types";
 import z from "zod";
 
 const convertEmptyToNull = (schema: z.ZodString) =>
@@ -81,7 +81,7 @@ const editBoardTaskTitleSchema = z.object({
 export async function editBoardTaskTitle(
     prevState: BoardTaskState,
     formData: FormData,
-) {
+): Promise<BoardTaskState> {
     // Validate fields
     const validatedFields = editBoardTaskTitleSchema.safeParse({
         boardTaskId: formData.get("board-task-id"),
@@ -104,7 +104,6 @@ export async function editBoardTaskTitle(
         {
             method: "PATCH",
             body: JSON.stringify({
-                boardTaskId,
                 title,
             }),
         },
@@ -152,7 +151,6 @@ export async function editBoardTaskDescription(
         {
             method: "PATCH",
             body: JSON.stringify({
-                boardTaskId,
                 description,
             }),
         },
@@ -163,7 +161,7 @@ export async function editBoardTaskDescription(
 
 export async function deleteBoardTask(boardTaskId: string) {
     // Send DELETE request to remove boardTask
-    const result = await authorizedFetch<DeleteState>(
+    const result = await authorizedFetch(
         `/api/BoardTask/${encodeURIComponent(boardTaskId)}`,
         {
             method: "DELETE",
@@ -179,7 +177,7 @@ export async function moveBoardTask(
     newPosition: number,
 ) {
     // Send PATCH request to move boardTask
-    const result = await authorizedFetch<BoardTaskDetails>(
+    const result = await authorizedFetch(
         `/api/BoardTask/${encodeURIComponent(taskId)}/move`,
         {
             method: "PATCH",
@@ -188,4 +186,13 @@ export async function moveBoardTask(
     );
 
     return result;
+}
+
+export async function getBoardTask(taskId: string) {
+    return authorizedFetch<BoardTaskDetails>(
+        `/api/BoardTask/${encodeURIComponent(taskId)}`,
+        {
+            method: "GET",
+        },
+    );
 }
