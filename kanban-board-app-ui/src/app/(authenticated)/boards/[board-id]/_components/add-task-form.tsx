@@ -145,7 +145,6 @@ export default function AddTaskForm({
                             placeholder="Enter task description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            required
                         />
                         <FieldDescription className="text-accent-foreground">
                             Task description is optional.
