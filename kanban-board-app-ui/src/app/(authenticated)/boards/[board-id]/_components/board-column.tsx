@@ -3,6 +3,7 @@ import ColumnOptionsDropdown from "./column-options-dropdown";
 import { colorMap } from "@/constants";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
+import BoardTaskCard from "./board-task-card";
 
 export default function BoardColumn({
     column,
@@ -14,6 +15,8 @@ export default function BoardColumn({
     const { ref, handleRef, isDragging } = useSortable({
         id: column.id,
         index,
+        type: "column",
+        accept: ["column", "item"]
     });
 
     return (
@@ -37,6 +40,12 @@ export default function BoardColumn({
                     </p>
                 </div>
                 <ColumnOptionsDropdown column={column} />
+            </div>
+            {/* Task list */}
+            <div className="flex flex-col items-center gap-2 mt-4 p-2">
+                {column.boardTasks.map((task, taskIndex) => (
+                    <BoardTaskCard key={task.id} task={task} index={taskIndex} />
+                ))}
             </div>
         </div>
     );

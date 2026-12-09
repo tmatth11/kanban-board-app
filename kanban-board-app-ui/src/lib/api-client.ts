@@ -1,7 +1,6 @@
+import { getAccessToken } from "@/actions/auth-actions";
 import { ActionResult, ProblemDetails } from "@/types";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import "server-only";
 
 function redirectToLogin(): never {
     redirect("/auth/logout");
@@ -63,8 +62,7 @@ export async function authorizedFetch<T>(
     path: string,
     init: RequestInit = {},
 ): Promise<ActionResult<T>> {
-    const cookieStore = await cookies();
-    const accessToken = cookieStore.get("accessToken")?.value;
+    const accessToken = await getAccessToken();
     
     let response: Response;
 

@@ -1,3 +1,5 @@
+import { Dispatch, SetStateAction } from "react";
+
 export type SignUpUserState = {
     error?: string;
 } | null;
@@ -46,7 +48,8 @@ export enum Color {
 
 export interface BoardTasks {
     id: string;
-    name: string;
+    columnId: string;
+    title: string;
     position: number;
     completedSubtasksCount: number;
     totalSubtasksCount: number;
@@ -81,5 +84,31 @@ export type BoardColumnsContextValue = {
     addColumn: (column: Column) => void;
     updateColumn: (column: Column) => void;
     removeColumn: (columnId: string) => void;
-    reorderColumns: (next: Column[], moveId: string) => Promise<string | null>;
+    reorderColumns: (next: Column[], moveId: string) => Promise<string | null>;setColumns: Dispatch<SetStateAction<Column[]>>;
+    addTask: (task: BoardTaskDetails) => void;
+    updateTask: (taskId: string, patch: Partial<BoardTasks>) => void;
+    removeTask: (taskId: string) => void;
+    commitTaskMove: (taskId: string, snapshot: Column[]) => Promise<void>;
 };
+
+export type Subtask = {
+    id: string;
+    boardTaskId: string;
+    name: string;
+    isCompleted: boolean;
+    position: number;
+};
+
+export type BoardTaskDetails = {
+    id: string;
+    columnId: string;
+    title: string;
+    description?: string;
+    position: number;
+    createdAt: string;
+    subtasks: Subtask[];
+};
+
+export type BoardTaskState = ActionResult<BoardTaskDetails> | null;
+
+export type DeleteState = ActionResult | null;
