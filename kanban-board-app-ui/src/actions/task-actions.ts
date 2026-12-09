@@ -128,7 +128,7 @@ const editBoardTaskDescriptionSchema = z.object({
 export async function editBoardTaskDescription(
     prevState: BoardTaskState,
     formData: FormData,
-) {
+): Promise<BoardTaskState> {
     // Validate fields
     const validatedFields = editBoardTaskDescriptionSchema.safeParse({
         boardTaskId: formData.get("board-task-id"),

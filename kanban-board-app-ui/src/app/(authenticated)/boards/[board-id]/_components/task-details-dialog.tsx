@@ -9,6 +9,7 @@ import { getBoardTask } from "@/actions/task-actions";
 import { BoardTaskDetails } from "@/types";
 import { Button } from "@/components/ui/button";
 import TitleForm from "./title-form";
+import DescriptionForm from "./description-form";
 
 export default function TaskDetailsDialog({
     open,
@@ -23,6 +24,7 @@ export default function TaskDetailsDialog({
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [task, setTask] = useState<BoardTaskDetails | null>(null);
     const [titleFormOpen, setTitleFormOpen] = useState<boolean>(false);
+    const [descriptionFormOpen, setDescriptionFormOpen] = useState<boolean>(false);
 
     useEffect(() => {
         if (!open) return;
@@ -80,7 +82,29 @@ export default function TaskDetailsDialog({
                         </>
                     )}
                 </div>
-                <DialogDescription>{task.description}</DialogDescription>
+                <div className="flex flex-col gap-2 p-2">
+                    {descriptionFormOpen ? (
+                        <DescriptionForm
+                            task={task}
+                            onSuccess={(updated) => {
+                                setTask(updated);
+                                setDescriptionFormOpen(false);
+                            }}
+                            onCancel={() => setDescriptionFormOpen(false)}
+                        />
+                    ) : (
+                        <>
+                            <DialogDescription>{task.description}</DialogDescription>
+                            <Button
+                                className="w-fit"
+                                variant="secondary"
+                                onClick={() => setDescriptionFormOpen(true)}
+                            >
+                                Edit description
+                            </Button>
+                        </>
+                    )}
+                </div>
             </DialogHeader>
         </>
     );
