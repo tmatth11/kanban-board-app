@@ -36,7 +36,7 @@ const addBoardTaskSchema = z.object({
 export async function createBoardTask(
     prevState: BoardTaskState,
     formData: FormData,
-) {
+): Promise<BoardTaskState> {
     // Validate fields
     const validatedFields = addBoardTaskSchema.safeParse({
         columnId: formData.get("column-id"),

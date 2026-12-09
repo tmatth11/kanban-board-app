@@ -3,6 +3,7 @@ import Board from "./_components/board";
 import BoardHeader from "./_components/board-header";
 import { notFound } from "next/navigation";
 import { getBoard } from "@/lib/queries/board";
+import BoardColumnsProvider from "./_components/board-columns-provider";
 
 export const instant = false;
 
@@ -29,9 +30,9 @@ export default async function BoardPage({
     }
 
     return (
-        <>
+        <BoardColumnsProvider initialColumns={boardResult.data.columns}>
             <BoardHeader board={boardResult.data} />
-            <Board key={boardId} columns={boardResult.data.columns} />
-        </>
+            <Board key={boardId} />
+        </BoardColumnsProvider>
     );
 }
