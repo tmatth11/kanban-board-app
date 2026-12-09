@@ -17,7 +17,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { BoardTaskDetails, BoardTaskState } from "@/types";
 import { X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
@@ -49,7 +48,6 @@ export default function AddTaskForm({
     const [dismissedState, setDismissedState] = useState<BoardTaskState>(null);
     const [title, setTitle] = useState<string>("");
     const [description, setDescription] = useState<string>("");
-    const [newSubtask, setNewSubtask] = useState<string>("");
     const [subtasks, setSubtasks] = useState<string[]>([]);
     const [columnId, setColumnId] = useState<string>(columns[0].id);
 
@@ -59,7 +57,6 @@ export default function AddTaskForm({
             setTitle("");
             setDescription("");
             setSubtasks([]);
-            setNewSubtask("");
             setColumnId(columns[0].id);
             setDismissedState(state);
         }
@@ -77,27 +74,21 @@ export default function AddTaskForm({
     }, [state, onSuccess]);
 
     const handleNewSubtask = () => {
-        const formattedSubtask = newSubtask.trim();
-
-        if (!formattedSubtask) {
-            setNewSubtask("");
-
-            return;
-        }
-
-        setSubtasks((prev) => [...prev, newSubtask]);
-        setNewSubtask("");
+        setSubtasks((prev) => [...prev, ""]);
     };
 
-    const handleEnterSubtask = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            handleNewSubtask();
-        }
+    const handleRemoveSubtask = (indexToRemove: number) => {
+        setSubtasks((prevSubtasks) =>
+            prevSubtasks.filter((_, index) => index !== indexToRemove),
+        );
     };
 
-    const handleRemoveSubtask = (updatedSubtasks: string[]) => {
-        setSubtasks(updatedSubtasks);
+    const handleSubtaskChange = (indexToUpdate: number, value: string) => {
+        setSubtasks((prevSubtasks) =>
+            prevSubtasks.map((subtask, index) =>
+                index === indexToUpdate ? value : subtask,
+            ),
+        );
     };
 
     if (columns.length === 0) return null;
@@ -167,76 +158,50 @@ export default function AddTaskForm({
                             </p>
                         )}
                     </Field>
-                    <Field>
-                        <FieldLabel htmlFor="new-subtask">
-                            New subtask
-                        </FieldLabel>
-                        <Input
-                            id="new-subtask"
-                            name="new-subtask"
-                            type="text"
-                            value={newSubtask}
-                            placeholder="Enter new subtask"
-                            onChange={(e) => setNewSubtask(e.target.value)}
-                            onKeyDown={handleEnterSubtask}
-                        />
-                        <FieldDescription className="text-accent-foreground">
-                            Subtasks are optional.
-                        </FieldDescription>
-                        {visibleState &&
-                            !visibleState.success &&
-                            visibleState.fieldErrors?.subtasks?.[0] && (
-                            <p className="form-error">
-                                {visibleState.fieldErrors.subtasks[0]}
-                            </p>
-                        )}
-                    </Field>
-                    <Field>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={newSubtask === "" || isPending}
-                            onClick={handleNewSubtask}
-                        >
-                            Add new tag
-                        </Button>
+                    <FieldGroup>
                         <ScrollArea
                             className={
                                 "bg-card mt-2 h-70 rounded-md border p-2"
                             }
                         >
-                            {subtasks.length === 0 ? (
-                                <p className="text-sm">
-                                    No subtasks added yet.
-                                </p>
+                            {subtasks.length == 0 ? (
+                                <p className="text-sm">No subtasks yet.</p>
                             ) : (
-                                <ToggleGroup
-                                    className="flex w-full flex-col items-start gap-2 p-2"
-                                    multiple
-                                    value={subtasks}
-                                    onValueChange={handleRemoveSubtask}
-                                >
-                                    {subtasks.map((subtask, index) => (
-                                        <ToggleGroupItem
-                                            key={index}
-                                            value={subtask}
-                                            aria-label={`Remove ${subtask} subtask`}
-                                            className="flex h-auto min-h-9 w-full min-w-0 items-center justify-start gap-2 py-1.5 text-left whitespace-normal"
+                                subtasks.map((subtask, index) => (
+                                    <div
+                                        key={index}
+                                        className="mt-2 flex items-center gap-2"
+                                    >
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            onClick={() =>
+                                                handleRemoveSubtask(index)
+                                            }
                                         >
-                                            <Input
-                                                type="hidden"
-                                                name="subtasks"
-                                                value={subtask}
-                                            />
                                             <X className="text-muted-foreground h-3.5 w-3.5" />
-                                            <span className="min-w-0 break-all">
-                                                {subtask}
-                                            </span>
-                                        </ToggleGroupItem>
-                                    ))}
-                                </ToggleGroup>
+                                        </Button>
+                                        <Input
+                                            name="subtasks"
+                                            id={`subtask-${index}`}
+                                            value={subtask}
+                                            onChange={(e) => handleSubtaskChange(index, e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                ))
                             )}
                         </ScrollArea>
+                    </FieldGroup>
+                    <Field>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isPending}
+                            onClick={handleNewSubtask}
+                        >
+                            Add new task
+                        </Button>
                     </Field>
                     <Field className="mb-4">
                         <FieldLabel htmlFor="column-id">
@@ -293,7 +258,14 @@ export default function AddTaskForm({
                     <DialogClose
                         render={<Button variant="outline">Cancel</Button>}
                     />
-                    <Button type="submit" disabled={title === "" || isPending}>
+                    <Button
+                        type="submit"
+                        disabled={
+                            title === "" ||
+                            subtasks.some((subtask) => subtask.trim() === "") ||
+                            isPending
+                        }
+                    >
                         {isPending ? "Submitting..." : "Submit"}
                     </Button>
                 </DialogFooter>
