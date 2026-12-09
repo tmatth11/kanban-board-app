@@ -16,9 +16,7 @@ public record UpdateSubtaskRequest
 (
     [Required(ErrorMessage = "Subtask name is required.")]
     [StringLength(75, MinimumLength = 1, ErrorMessage = "{0} must be between {2} and {1} characters.")]
-    string Name,
-
-    bool IsCompleted
+    string Name
 );
 
 public record MoveSubtaskRequest
