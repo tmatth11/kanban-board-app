@@ -1,0 +1,124 @@
+import {
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { useBoardColumns } from "./board-columns-provider";
+import { useEffect, useState } from "react";
+import { getBoardTask } from "@/actions/task-actions";
+import { BoardTaskDetails, Subtask } from "@/types";
+import { Button } from "@/components/ui/button";
+import TitleForm from "./title-form";
+import DescriptionForm from "./description-form";
+import SubtaskList from "./subtask-list";
+
+export default function TaskDetailsDialog({
+    open,
+    onDelete,
+    taskId,
+}: {
+    open: boolean;
+    onDelete: () => void;
+    taskId: string;
+}) {
+    const { updateTask } = useBoardColumns();
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [task, setTask] = useState<BoardTaskDetails | null>(null);
+    const [titleFormOpen, setTitleFormOpen] = useState<boolean>(false);
+    const [descriptionFormOpen, setDescriptionFormOpen] =
+        useState<boolean>(false);
+
+    useEffect(() => {
+        if (!open) return;
+        let cancelled = false;
+
+        async function fetchBoardTask() {
+            const result = await getBoardTask(taskId);
+            if (cancelled) return;
+
+            if (result.success) {
+                setTask(result.data);
+                setErrorMessage(null);
+            } else {
+                setErrorMessage(result.message);
+            }
+        }
+
+        fetchBoardTask();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [open, taskId]);
+
+    if (errorMessage) return <p className="form-error">{errorMessage}</p>;
+
+    if (!task) {
+        return <p className="text-center">Loading...</p>;
+    }
+
+    const applySubtasks = (next: Subtask[]) => {
+        setTask({ ...task, subtasks: next });
+        updateTask(taskId, {
+            completedSubtasksCount: next.filter((s) => s.isCompleted).length,
+            totalSubtasksCount: next.length,
+        });
+    };
+
+    return (
+        <>
+            <DialogHeader>
+                <div className="flex flex-col gap-2 p-2">
+                    {titleFormOpen ? (
+                        <TitleForm
+                            task={task}
+                            onSuccess={(updated) => {
+                                setTask(updated);
+                                updateTask(taskId, { title: updated.title });
+                                setTitleFormOpen(false);
+                            }}
+                            onCancel={() => setTitleFormOpen(false)}
+                        />
+                    ) : (
+                        <>
+                            <DialogTitle>{task.title}</DialogTitle>
+                            <Button
+                                className="w-fit"
+                                variant="secondary"
+                                onClick={() => setTitleFormOpen(true)}
+                            >
+                                Edit title
+                            </Button>
+                        </>
+                    )}
+                </div>
+                <div className="flex flex-col gap-2 p-2">
+                    {descriptionFormOpen ? (
+                        <DescriptionForm
+                            task={task}
+                            onSuccess={(updated) => {
+                                setTask(updated);
+                                setDescriptionFormOpen(false);
+                            }}
+                            onCancel={() => setDescriptionFormOpen(false)}
+                        />
+                    ) : (
+                        <>
+                            <DialogDescription>
+                                {task.description}
+                            </DialogDescription>
+                            <Button
+                                className="w-fit"
+                                variant="secondary"
+                                onClick={() => setDescriptionFormOpen(true)}
+                            >
+                                Edit description
+                            </Button>
+                        </>
+                    )}
+                </div>
+            </DialogHeader>
+            <SubtaskList taskId={task.id} subtasks={task.subtasks} onChange={applySubtasks} />
+        </>
+    );
+}

@@ -103,7 +103,7 @@ export type BoardTaskDetails = {
     id: string;
     columnId: string;
     title: string;
-    description?: string;
+    description: string | null;
     position: number;
     createdAt: string;
     subtasks: Subtask[];
@@ -111,4 +111,4 @@ export type BoardTaskDetails = {
 
 export type BoardTaskState = ActionResult<BoardTaskDetails> | null;
 
-export type DeleteState = ActionResult | null;
+export type SubtaskState = ActionResult<Subtask> | null;

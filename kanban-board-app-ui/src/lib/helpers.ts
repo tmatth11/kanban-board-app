@@ -1,3 +1,4 @@
+import { POSITION_GAP } from "@/constants";
 import z from "zod";
 
 export function toFirstFieldErrors<T>(error: z.ZodError<T>): Record<string, string[]> {
@@ -11,4 +12,24 @@ export function toFirstFieldErrors<T>(error: z.ZodError<T>): Record<string, stri
     }
 
     return result;
+}
+
+// Calculates the position of the moved column
+export function computePosition(items: { position: number }[], index: number) {
+    // Index of item to the left of moved item
+    const prev = items[index - 1]?.position;
+    // Index of column to the right of moved column/ board task
+    const after = items[index + 1]?.position;
+
+    // There are no items before and after the moved item
+    if (prev === undefined && after === undefined) return POSITION_GAP;
+
+    // There are no items before the moved item
+    if (prev === undefined) return after! / 2;
+
+    // There are no items after the moved item
+    if (after === undefined) return prev + POSITION_GAP;
+
+    // There are items before and after the moved item
+    return (prev + after) / 2;
 }

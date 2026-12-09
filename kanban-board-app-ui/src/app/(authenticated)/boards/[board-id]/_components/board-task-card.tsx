@@ -1,6 +1,11 @@
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { BoardTasks } from "@/types";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
+import TaskDetailsDialog from "./task-details-dialog";
+import { useState } from "react";
+import { useBoardColumns } from "./board-columns-provider";
+import { deleteBoardTask } from "@/actions/task-actions";
 
 export default function BoardTaskCard({
     task,
@@ -17,10 +22,21 @@ export default function BoardTaskCard({
         accept: "item",
     });
 
+    const [open, setOpen] = useState(false);
+    const { removeTask } = useBoardColumns();
+
+    const handleDelete = async () => {
+        const result = await deleteBoardTask(task.id);
+        if (result.success) {
+            setOpen(false);
+            removeTask(task.id);
+        }
+    };
+
     return (
         <div
             ref={ref}
-            className={`bg-muted flex lg:w-5/6 w-full flex-col gap-2 rounded-md p-2 break-all ${isDragging ? "opacity-60" : ""}`}
+            className={`bg-muted flex w-full flex-col gap-2 rounded-md p-2 break-all lg:w-5/6 ${isDragging ? "opacity-60" : ""}`}
         >
             <button
                 ref={handleRef}
@@ -30,13 +46,22 @@ export default function BoardTaskCard({
             >
                 <GripVertical size={16} />
             </button>
-            <div className="cursor-pointer">
-                <p className="font-medium">{task.title}</p>
-                <p className="text-muted-foreground text-sm">
-                    {task.completedSubtasksCount} of {task.totalSubtasksCount}{" "}
-                    subtasks
-                </p>
-            </div>
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger className="flex w-full cursor-pointer flex-col items-start break-all">
+                    <p className="font-medium">{task.title}</p>
+                    <p className="text-muted-foreground text-sm">
+                        {task.completedSubtasksCount} of{" "}
+                        {task.totalSubtasksCount} subtasks
+                    </p>
+                </DialogTrigger>
+                <DialogContent>
+                    <TaskDetailsDialog
+                        open={open}
+                        onDelete={handleDelete}
+                        taskId={task.id}
+                    />
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

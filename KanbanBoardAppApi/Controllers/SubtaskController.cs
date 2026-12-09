@@ -58,8 +58,8 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
         return Created($"/api/Subtask/{subtask.Id}", response);
     }
 
-    // PUT: api/Subtask/{id}
-    [HttpPut("{id:guid}")]
+    // PATCH: api/Subtask/{id}/name
+    [HttpPatch("{id:guid}/name")]
     public async Task<ActionResult<SubtaskResponse>> UpdateSubtask(Guid id, UpdateSubtaskRequest request)
     {
         var userId = User.GetUserId();
@@ -72,7 +72,6 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
         }
 
         subtask.Name = request.Name.Trim();
-        subtask.IsCompleted = request.IsCompleted;
 
         await db.SaveChangesAsync();
 
@@ -101,7 +100,6 @@ public class SubtaskController(ApplicationDbContext db) : ControllerBase
         }
 
         subtask.IsCompleted = !subtask.IsCompleted;
-        await db.SaveChangesAsync();
 
         await db.SaveChangesAsync();
 
