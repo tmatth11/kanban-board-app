@@ -4,6 +4,7 @@ import { Subtask } from "@/types";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
+import SubtaskForm from "./_components/subtask-form";
 
 export default function SubtaskItem({
     subtask,
@@ -38,16 +39,26 @@ export default function SubtaskItem({
                 <GripVertical size={16} />
             </button>
             {editing ? (
-                <div className="flex-1">Subtask form will go here</div>
+                <div className="flex-1">
+                    <SubtaskForm
+                        subtask={subtask}
+                        onSuccess={(updated) => {
+                            onEdited(updated);
+                            setEditing(false);
+                        }}
+                        onCancel={() => setEditing(false)}
+                    />
+                </div>
             ) : (
                 <>
                     <Checkbox
+                        className="cursor-pointer"
                         checked={subtask.isCompleted}
                         onCheckedChange={onToggle}
                         aria-label={`Mark "${subtask.name}" as ${subtask.isCompleted ? "not " : ""}completed`}
                     />
                     <span
-                        className={`flex-1 wrap-break-word ${subtask.isCompleted ? "text-muted-foreground line-through" : ""}`}
+                        className={`flex-1 wrap-anywhere ${subtask.isCompleted ? "text-muted-foreground line-through" : ""}`}
                     >
                         {subtask.name}
                     </span>
