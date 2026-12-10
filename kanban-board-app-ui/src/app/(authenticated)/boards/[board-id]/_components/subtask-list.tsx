@@ -9,6 +9,8 @@ import { move } from "@dnd-kit/helpers";
 import { DragDropProvider } from "@dnd-kit/react";
 import { useState } from "react";
 import SubtaskItem from "../subtask-item";
+import SubtaskForm from "./subtask-form";
+import { Button } from "@/components/ui/button";
 
 export default function SubtaskList({
     taskId,
@@ -110,6 +112,24 @@ export default function SubtaskList({
                     </ul>
                 )}
             </DragDropProvider>
+            {addOpen ? (
+                <SubtaskForm
+                    taskId={taskId}
+                    onSuccess={(created) => {
+                        onChange([...subtasks, created]);
+                        setAddOpen(false);
+                    }}
+                    onCancel={() => setAddOpen(false)}
+                />
+            ) : (
+                <Button
+                    className="w-fit mx-auto"
+                    variant="secondary"
+                    onClick={() => setAddOpen(true)}
+                >
+                    Add subtask
+                </Button>
+            )}
         </div>
     );
 }
