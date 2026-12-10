@@ -1,5 +1,6 @@
 import {
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -27,6 +28,7 @@ export default function TaskDetailsDialog({
     const [titleFormOpen, setTitleFormOpen] = useState<boolean>(false);
     const [descriptionFormOpen, setDescriptionFormOpen] =
         useState<boolean>(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
         if (!open) return;
@@ -118,7 +120,24 @@ export default function TaskDetailsDialog({
                     )}
                 </div>
             </DialogHeader>
-            <SubtaskList taskId={task.id} subtasks={task.subtasks} onChange={applySubtasks} />
+            <SubtaskList
+                taskId={task.id}
+                subtasks={task.subtasks}
+                onChange={applySubtasks}
+            />
+            <DialogFooter className="flex justify-start">
+                <Button
+                    variant="destructive"
+                    disabled={isDeleting}
+                    onClick={() => {
+                        setIsDeleting(true);
+                        onDelete();
+                        setIsDeleting(false);
+                    }}
+                >
+                    {isDeleting ? "Deleting task..." : "Delete task"}
+                </Button>
+            </DialogFooter>
         </>
     );
 }
