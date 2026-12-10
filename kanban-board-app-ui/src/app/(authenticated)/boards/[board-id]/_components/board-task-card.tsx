@@ -54,7 +54,7 @@ export default function BoardTaskCard({
                         {task.totalSubtasksCount} subtasks
                     </p>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-h-3/4 overflow-y-auto sm:max-w-sm">
                     <TaskDetailsDialog
                         open={open}
                         onDelete={handleDelete}

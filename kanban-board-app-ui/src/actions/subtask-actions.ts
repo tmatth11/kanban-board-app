@@ -70,7 +70,7 @@ export async function editSubtask(
 
     // Send PATCH request to modify subtask
     const result = await authorizedFetch<Subtask>(
-        `/api/Subtask/${encodeURIComponent(subtaskId)}`,
+        `/api/Subtask/${encodeURIComponent(subtaskId)}/name`,
         {
             method: "PATCH",
             body: JSON.stringify({ name }),
