@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { RefreshResult } from "./types";
+import { RefreshResult } from "./types/auth";
 
 const unauthenticatedRoutes = new Set<string>([
     "/auth/login",

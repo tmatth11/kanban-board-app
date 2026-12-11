@@ -6,7 +6,7 @@ import {
     mapRegisterErrors,
     readProblem,
 } from "@/lib/identity-errors";
-import { LoginUserState, SignUpUserState } from "@/types";
+import { LoginUserState, SignUpUserState } from "@/types/auth";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import z from "zod";

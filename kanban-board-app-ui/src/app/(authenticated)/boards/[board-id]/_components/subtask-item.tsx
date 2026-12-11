@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Subtask } from "@/types";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import SubtaskForm from "./_components/subtask-form";
+import SubtaskForm from "./subtask-form";
+import { Subtask } from "@/types/subtask";
 
 export default function SubtaskItem({
     subtask,

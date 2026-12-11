@@ -1,11 +1,11 @@
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { BoardTasks } from "@/types";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
 import TaskDetailsDialog from "./task-details-dialog";
 import { useState } from "react";
 import { useBoardColumns } from "./board-columns-provider";
 import { deleteBoardTask } from "@/actions/task-actions";
+import { BoardTasks } from "@/types/board-task";
 
 export default function BoardTaskCard({
     task,

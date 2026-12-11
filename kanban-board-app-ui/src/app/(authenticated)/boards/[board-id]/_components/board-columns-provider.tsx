@@ -3,12 +3,8 @@
 import { moveColumn } from "@/actions/column-actions";
 import { moveBoardTask } from "@/actions/task-actions";
 import { computePosition } from "@/lib/helpers";
-import {
-    BoardColumnsContextValue,
-    BoardTaskDetails,
-    BoardTasks,
-    Column,
-} from "@/types";
+import { BoardTaskDetails, BoardTasks } from "@/types/board-task";
+import { BoardColumnsContextValue, Column } from "@/types/column";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const BoardColumnsContext = createContext<BoardColumnsContextValue | null>(

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { X } from "lucide-react";
 import BoardList from "./board-list";
-import { BoardListResponse } from "@/types";
+import { BoardListResponse } from "@/types/board";
 
 export default function BoardsSidebar({
     boards,

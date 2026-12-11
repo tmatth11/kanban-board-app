@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { BoardState, BoardSummary } from "@/types";
+import { BoardState, BoardSummary } from "@/types/board";
 import { useActionState, useState } from "react";
 
 export default function BoardForm({ board }: { board?: BoardSummary }) {

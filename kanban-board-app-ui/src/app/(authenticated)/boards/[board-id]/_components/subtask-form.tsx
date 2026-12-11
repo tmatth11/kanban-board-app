@@ -2,7 +2,7 @@ import { createSubtask, editSubtask } from "@/actions/subtask-actions";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Subtask, SubtaskState } from "@/types";
+import { Subtask, SubtaskState } from "@/types/subtask";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 export default function SubtaskForm({

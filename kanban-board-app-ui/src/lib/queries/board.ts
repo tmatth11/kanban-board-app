@@ -1,6 +1,6 @@
 "use server";
 
-import { BoardDetails, BoardListResponse } from "@/types";
+import { BoardDetails, BoardListResponse } from "@/types/board";
 import { authorizedFetch } from "../api-client";
 
 export async function getBoard(boardId: string) {

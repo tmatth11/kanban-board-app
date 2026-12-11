@@ -7,11 +7,12 @@ import {
 import { useBoardColumns } from "./board-columns-provider";
 import { useEffect, useState } from "react";
 import { getBoardTask } from "@/actions/task-actions";
-import { BoardTaskDetails, Subtask } from "@/types";
 import { Button } from "@/components/ui/button";
 import TitleForm from "./title-form";
 import DescriptionForm from "./description-form";
 import SubtaskList from "./subtask-list";
+import { BoardTaskDetails } from "@/types/board-task";
+import { Subtask } from "@/types/subtask";
 
 export default function TaskDetailsDialog({
     open,

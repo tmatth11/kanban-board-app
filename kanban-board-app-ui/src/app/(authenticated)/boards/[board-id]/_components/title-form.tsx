@@ -2,7 +2,7 @@ import { editBoardTaskTitle } from "@/actions/task-actions";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { BoardTaskDetails, BoardTaskState } from "@/types";
+import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 export default function TitleForm({

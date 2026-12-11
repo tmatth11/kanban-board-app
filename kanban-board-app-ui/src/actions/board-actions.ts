@@ -2,7 +2,7 @@
 
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
-import { BoardState, BoardSummary } from "@/types";
+import { BoardState, BoardSummary } from "@/types/board";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import z from "zod";

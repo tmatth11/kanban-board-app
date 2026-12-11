@@ -14,11 +14,11 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar";
-import { BoardSummary } from "@/types";
 import { EllipsisVertical, SquareDashedKanban } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import DeleteBoardButton from "./delete-board-button";
+import { BoardSummary } from "@/types/board";
 
 export default function BoardItem({ board }: { board: BoardSummary }) {
     const params = useParams<{ "board-id"?: string }>();

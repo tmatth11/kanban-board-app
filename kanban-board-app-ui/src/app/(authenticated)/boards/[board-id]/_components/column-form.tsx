@@ -14,7 +14,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { colorMap } from "@/constants";
-import { Color, Column, ColumnState } from "@/types";
+import { Color, Column, ColumnState } from "@/types/column";
 import { useParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 
