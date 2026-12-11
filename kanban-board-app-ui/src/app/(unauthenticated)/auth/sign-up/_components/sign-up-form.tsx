@@ -52,6 +52,11 @@ export default function SignUpForm() {
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
+                            {state?.fieldErrors?.email && (
+                                <p className="form-error">
+                                    {state.fieldErrors.email}
+                                </p>
+                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -64,6 +69,16 @@ export default function SignUpForm() {
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
                             />
+                            <FieldDescription>
+                                At least 6 characters, with a digit, an
+                                uppercase letter, a lowercase letter, and a
+                                symbol.
+                            </FieldDescription>
+                            {state?.fieldErrors?.password && (
+                                <p className="form-error">
+                                    {state.fieldErrors.password}
+                                </p>
+                            )}
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="confirm-password">
@@ -80,6 +95,11 @@ export default function SignUpForm() {
                                 }
                                 required
                             />
+                            {state?.fieldErrors?.confirmPassword && (
+                                <p className="form-error">
+                                    {state.fieldErrors.confirmPassword}
+                                </p>
+                            )}
                         </Field>
                         {state?.error && (
                             <p className="form-error">{state.error}</p>
