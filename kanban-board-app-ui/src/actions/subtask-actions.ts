@@ -2,7 +2,7 @@
 
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
-import { Subtask, SubtaskState } from "@/types";
+import { Subtask, SubtaskState } from "@/types/subtask";
 import z from "zod";
 
 const nameSchema = z

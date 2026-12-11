@@ -1,6 +1,5 @@
+import { IdentityProblem } from "@/types/auth";
 import "server-only";
-
-import { IdentityProblem } from "@/types";
 
 export async function readProblem(
     res: Response,

@@ -4,13 +4,13 @@ import {
     toggleSubtask,
 } from "@/actions/subtask-actions";
 import { computePosition } from "@/lib/helpers";
-import { Subtask } from "@/types";
 import { move } from "@dnd-kit/helpers";
 import { DragDropProvider } from "@dnd-kit/react";
 import { useState } from "react";
-import SubtaskItem from "../subtask-item";
+import SubtaskItem from "./subtask-item";
 import SubtaskForm from "./subtask-form";
 import { Button } from "@/components/ui/button";
+import { Subtask } from "@/types/subtask";
 
 export default function SubtaskList({
     taskId,
@@ -123,7 +123,7 @@ export default function SubtaskList({
                 />
             ) : (
                 <Button
-                    className="w-fit mx-auto"
+                    className="mx-auto w-fit"
                     variant="secondary"
                     onClick={() => setAddOpen(true)}
                 >

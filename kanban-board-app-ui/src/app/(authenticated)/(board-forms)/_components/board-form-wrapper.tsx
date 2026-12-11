@@ -1,8 +1,8 @@
 "use client";
 
-import { BoardSummary } from "@/types";
 import { usePathname } from "next/navigation";
 import BoardForm from "./board-form";
+import { BoardSummary } from "@/types/board";
 
 export default function BoardFormWrapper({
     board,

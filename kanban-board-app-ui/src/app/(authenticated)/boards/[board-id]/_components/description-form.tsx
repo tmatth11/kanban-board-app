@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { BoardTaskDetails, BoardTaskState } from "@/types";
+import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 export default function DescriptionForm({

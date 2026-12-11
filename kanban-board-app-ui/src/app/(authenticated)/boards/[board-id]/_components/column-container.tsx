@@ -6,7 +6,7 @@ import { useBoardColumns } from "./board-columns-provider";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { useRef } from "react";
-import { Column } from "@/types";
+import { Column } from "@/types/column";
 
 export default function ColumnContainer() {
     const { columns, setColumns, reorderColumns, commitTaskMove } =

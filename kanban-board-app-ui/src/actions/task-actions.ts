@@ -2,7 +2,7 @@
 
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
-import { BoardTaskDetails, BoardTaskState } from "@/types";
+import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
 import z from "zod";
 
 const convertEmptyToNull = (schema: z.ZodString) =>

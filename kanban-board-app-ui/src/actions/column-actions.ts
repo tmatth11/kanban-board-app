@@ -2,7 +2,7 @@
 
 import { authorizedFetch } from "@/lib/api-client";
 import { toFirstFieldErrors } from "@/lib/helpers";
-import { Color, Column, ColumnState } from "@/types";
+import { Color, Column, ColumnState } from "@/types/column";
 import z from "zod";
 
 const columnSchema = z.object({

@@ -1,6 +1,6 @@
-import { BoardDetails } from "@/types";
 import { Suspense } from "react";
 import BoardFormWrapper from "./board-form-wrapper";
+import { BoardDetails } from "@/types/board";
 
 export default function BoardFormView({ board }: {
     board?: BoardDetails;

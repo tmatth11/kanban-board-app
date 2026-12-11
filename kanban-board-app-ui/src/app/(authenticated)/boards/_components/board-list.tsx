@@ -8,11 +8,11 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { BoardListResponse } from "@/types";
 import BoardItem from "./board-item";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import Link from "next/link";
 import { SquareDashedKanban } from "lucide-react";
+import { BoardListResponse } from "@/types/board";
 
 export default function BoardList({
     boards,
