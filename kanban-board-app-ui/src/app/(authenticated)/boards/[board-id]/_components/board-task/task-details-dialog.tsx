@@ -4,13 +4,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { useBoardColumns } from "./board-columns-provider";
+import { useBoardColumns } from "../column/board-columns-provider";
 import { useEffect, useState } from "react";
 import { getBoardTask } from "@/actions/task-actions";
 import { Button } from "@/components/ui/button";
 import TitleForm from "./title-form";
 import DescriptionForm from "./description-form";
-import SubtaskList from "./subtask-list";
+import SubtaskList from "../subtask/subtask-list";
 import { BoardTaskDetails } from "@/types/board-task";
 import { Subtask } from "@/types/subtask";
 

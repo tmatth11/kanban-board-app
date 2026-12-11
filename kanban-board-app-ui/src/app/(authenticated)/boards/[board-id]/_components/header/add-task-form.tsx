@@ -19,7 +19,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useBoardColumns } from "./board-columns-provider";
 import {
     Select,
     SelectContent,
@@ -30,6 +29,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
+import { useBoardColumns } from "../column/board-columns-provider";
 
 export default function AddTaskForm({
     open,

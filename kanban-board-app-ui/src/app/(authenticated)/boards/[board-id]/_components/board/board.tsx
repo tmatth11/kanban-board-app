@@ -1,4 +1,4 @@
-import ColumnContainer from "./column-container";
+import ColumnContainer from "../column/column-container";
 
 export default function Board() {
     return (
