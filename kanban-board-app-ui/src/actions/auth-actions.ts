@@ -1,49 +1,90 @@
 "use server";
 
-import { setAuthCookies } from "@/lib/auth-cookies";
+import { getAccessToken, setAuthCookies } from "@/lib/auth-cookies";
+import {
+    mapLoginError,
+    mapRegisterErrors,
+    readProblem,
+} from "@/lib/identity-errors";
 import { LoginUserState, SignUpUserState } from "@/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import z from "zod";
+
+const signUpSchema = z
+    .object({
+        email: z.email("Please enter a valid email address."),
+        password: z.string().min(1, "Password is required."),
+        confirmPassword: z.string(),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+    });
 
 export async function signUpUser(
     prevState: SignUpUserState,
     formData: FormData,
-) {
+): Promise<SignUpUserState> {
     // Extract form data
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-    const confirmPassword = formData.get("confirm-password") as string;
+    const validatedFields = signUpSchema.safeParse({
+        email: String(formData.get("email") ?? "").trim(),
+        password: String(formData.get("password") ?? "").trim(),
+        confirmPassword: String(formData.get("confirm-password") ?? "").trim(),
+    });
 
-    // Check if password matches confirm password
-    if (password !== confirmPassword) {
+    // Return potential validation errors
+    if (!validatedFields.success) {
+        const flattenedError = z.flattenError(
+            validatedFields.error,
+        ).fieldErrors;
+
         return {
-            error: "Error: Passwords do not match.",
+            fieldErrors: {
+                email: flattenedError.email?.[0],
+                password: flattenedError.password?.[0],
+                confirmPassword: flattenedError.confirmPassword?.[0],
+            },
         };
     }
 
-    // Send POST request to register user
-    const registerResult = await fetch(`${process.env.API_URL}/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-    });
+    const { email, password } = validatedFields.data;
+
+    let registerResult: Response;
+
+    try {
+        // Send POST request to register user
+        registerResult = await fetch(`${process.env.API_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+    } catch {
+        return { error: "Unable to reach the server. Please try again." };
+    }
 
     // Return error if present
     if (!registerResult.ok) {
+        const { fieldErrors, general } = mapRegisterErrors(
+            await readProblem(registerResult),
+        );
+
         return {
-            error: "Error: Registration failed. Fields are invalid or registration service is down.",
+            error: general,
+            fieldErrors,
         };
     }
 
-    // Send POST request to automatically log in user
-    const loginResult = await fetch(`${process.env.API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-    });
+    let loginResult: Response;
 
-    // Redirect user to login page if request failed
-    if (!loginResult.ok) {
+    try {
+        // Send POST request to automatically log in user
+        loginResult = await fetch(`${process.env.API_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+    } catch {
         redirect("/auth/login");
     }
 
@@ -56,25 +97,35 @@ export async function signUpUser(
     redirect("/boards");
 }
 
-export async function logInUser(
-    prevState: LoginUserState,
-    formData: FormData,
-) {
+export async function logInUser(prevState: LoginUserState, formData: FormData) {
     // Extract form data
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "").trim();
 
-    // Send POST request to automatically log in user
-    const loginResult = await fetch(`${process.env.API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-    });
+    if (!email || !password) {
+        return { error: "Email and password are required." };
+    }
+
+    let loginResult: Response;
+
+    try {
+        // Send POST request to log in user
+        loginResult = await fetch(`${process.env.API_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+    } catch {
+        return { error: "Unable to reach the server. Please try again." };
+    }
 
     // Return error if present
     if (!loginResult.ok) {
         return {
-            error: "Error: Login failed. Fields are invalid or login service is down.",
+            error: mapLoginError(
+                loginResult.status,
+                await readProblem(loginResult),
+            ),
         };
     }
 
@@ -88,8 +139,8 @@ export async function logInUser(
 }
 
 export async function logOutUser() {
+    const accessToken = await getAccessToken();
     const cookieStore = await cookies();
-    const accessToken = cookieStore.get("accessToken")?.value;
 
     // Call log out endpoint if access token is present
     if (accessToken) {
@@ -100,8 +151,7 @@ export async function logOutUser() {
                     Authorization: `Bearer ${accessToken}`,
                 },
             });
-        }
-        catch (error){
+        } catch (error) {
             console.error("Failed to invalidate token on server:", error);
         }
     }
@@ -111,10 +161,4 @@ export async function logOutUser() {
     cookieStore.delete("refreshToken");
 
     redirect("/");
-}
-
-export async function getAccessToken() {
-    const cookieStore = await cookies();
-    
-    return cookieStore.get("accessToken")?.value;
 }

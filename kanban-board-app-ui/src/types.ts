@@ -2,11 +2,22 @@ import { Dispatch, SetStateAction } from "react";
 
 export type SignUpUserState = {
     error?: string;
+    fieldErrors?: {
+        email?: string;
+        password?: string;
+        confirmPassword?: string;
+    };
 } | null;
 
 export type LoginUserState = {
     error?: string;
 } | null;
+
+export type IdentityProblem = {
+    title?: string;
+    detail?: string;
+    errors?: Record<string, string[]>;
+};
 
 export type ActionResult<T = void> =
     | { success: true; data: T }

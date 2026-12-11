@@ -1,6 +1,6 @@
-import { getAccessToken } from "@/actions/auth-actions";
 import { ActionResult, ProblemDetails } from "@/types";
 import { redirect } from "next/navigation";
+import { getAccessToken } from "./auth-cookies";
 
 function redirectToLogin(): never {
     redirect("/auth/logout");

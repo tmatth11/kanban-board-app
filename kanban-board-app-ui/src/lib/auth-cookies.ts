@@ -1,6 +1,7 @@
+import "server-only";
+
 import { REFRESH_TOKEN_MAX_AGE } from "@/constants";
 import { cookies } from "next/headers";
-import "server-only";
 
 const baseOptions = {
     httpOnly: true,
@@ -25,4 +26,10 @@ export async function setAuthCookies(tokens: {
         ...baseOptions,
         maxAge: REFRESH_TOKEN_MAX_AGE,
     });
+}
+
+export async function getAccessToken() {
+    const cookieStore = await cookies();
+    
+    return cookieStore.get("accessToken")?.value;
 }
