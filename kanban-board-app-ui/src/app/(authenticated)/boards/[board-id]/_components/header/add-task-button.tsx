@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useBoardColumns } from "./board-columns-provider";
+import { useBoardColumns } from "../column/board-columns-provider";
 import AddTaskForm from "./add-task-form";
 
 export default function AddTaskButton() {

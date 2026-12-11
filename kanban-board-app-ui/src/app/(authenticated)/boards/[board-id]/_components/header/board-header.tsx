@@ -1,5 +1,5 @@
 import { BoardDetails } from "@/types/board";
-import MobileSidebarTrigger from "../../_components/mobile-sidebar-trigger";
+import MobileSidebarTrigger from "../../../_components/mobile-sidebar-trigger";
 import AddTaskButton from "./add-task-button";
 import UserOptionsDropdown from "./user-options-dropdown";
 

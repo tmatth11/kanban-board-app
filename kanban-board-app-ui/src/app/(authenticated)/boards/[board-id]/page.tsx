@@ -1,9 +1,9 @@
 import z from "zod";
-import Board from "./_components/board";
-import BoardHeader from "./_components/board-header";
+import BoardHeader from "./_components/header/board-header";
 import { notFound } from "next/navigation";
 import { getBoard } from "@/lib/queries/board";
-import BoardColumnsProvider from "./_components/board-columns-provider";
+import BoardColumnsProvider from "./_components/column/board-columns-provider";
+import Board from "./_components/board/board";
 
 export const instant = false;
 

@@ -3,8 +3,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
-import SubtaskForm from "./subtask-form";
 import { Subtask } from "@/types/subtask";
+import SubtaskForm from "./subtask-form";
 
 export default function SubtaskItem({
     subtask,

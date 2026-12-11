@@ -1,12 +1,12 @@
 "use client";
 
 import BoardColumn from "./board-column";
-import { NewColumnDialog } from "./new-column-dialog";
 import { useBoardColumns } from "./board-columns-provider";
 import { DragDropProvider } from "@dnd-kit/react";
 import { move } from "@dnd-kit/helpers";
 import { useRef } from "react";
 import { Column } from "@/types/column";
+import { NewColumnDialog } from "./new-column-dialog";
 
 export default function ColumnContainer() {
     const { columns, setColumns, reorderColumns, commitTaskMove } =
@@ -27,14 +27,17 @@ export default function ColumnContainer() {
                         const grouped = Object.fromEntries(
                             cols.map((c) => [c.id, c.boardTasks]),
                         );
-                        
+
                         // Move board task
                         const next = move(grouped, event);
 
                         // Return columns with updated board tasks
                         return cols.map((c) => ({
                             ...c,
-                            boardTasks: next[c.id].map((t) => ({ ...t, columnId: c.id })),
+                            boardTasks: next[c.id].map((t) => ({
+                                ...t,
+                                columnId: c.id,
+                            })),
                         }));
                     });
                 }}

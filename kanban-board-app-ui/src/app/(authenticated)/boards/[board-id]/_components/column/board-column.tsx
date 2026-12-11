@@ -1,9 +1,9 @@
-import ColumnOptionsDropdown from "./column-options-dropdown";
 import { colorMap } from "@/constants";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { GripVertical } from "lucide-react";
-import BoardTaskCard from "./board-task-card";
 import { Column } from "@/types/column";
+import ColumnOptionsDropdown from "./column-options-dropdown";
+import BoardTaskCard from "../board-task/board-task-card";
 
 export default function BoardColumn({
     column,
