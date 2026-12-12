@@ -4,7 +4,7 @@ import { Field, FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 export default function DescriptionForm({
     task,
@@ -21,12 +21,9 @@ export default function DescriptionForm({
     >(editBoardTaskDescription, null);
     
     const [description, setDescription] = useState<string>(task.description ? task.description : "");
-    
-    const handledRef = useRef<BoardTaskState>(null);
 
     useEffect(() => {
         if (state?.success) {
-            handledRef.current = state;
             onSuccess?.(state.data);
         }
     }, [state, onSuccess]);
