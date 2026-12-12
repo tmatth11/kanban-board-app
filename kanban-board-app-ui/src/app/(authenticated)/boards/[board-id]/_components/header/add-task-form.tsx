@@ -53,6 +53,8 @@ export default function AddTaskForm({
 
     if (open !== wasOpen) {
         setWasOpen(open);
+
+        // Reset form state if dialog was closed
         if (!open) {
             setTitle("");
             setDescription("");
