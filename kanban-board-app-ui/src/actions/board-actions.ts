@@ -45,7 +45,7 @@ export async function createBoard(prevState: BoardState, formData: FormData): Pr
 
     if (result.success) {
         revalidatePath("/boards");
-        redirect("/boards");
+        redirect(`/boards/${result.data.id}`);
     }
 
     return result;
