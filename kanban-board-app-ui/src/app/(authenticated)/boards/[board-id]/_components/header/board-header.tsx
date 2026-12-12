@@ -10,7 +10,7 @@ export default function BoardHeader({ board }: { board: BoardDetails }) {
                 <div className="flex w-full gap-4">
                     <MobileSidebarTrigger />
                     <div className="h-15 w-3/5 overflow-y-auto break-all">
-                        <h2 className="text-3xl font-semibold">{board.name}</h2>
+                        <h2 className="text-2xl font-semibold md:text-3xl">{board.name}</h2>
                         <p>{board.description}</p>
                     </div>
                 </div>
