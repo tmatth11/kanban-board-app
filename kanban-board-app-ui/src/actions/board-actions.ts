@@ -28,6 +28,7 @@ export async function createBoard(prevState: BoardState, formData: FormData): Pr
         description: formData.get("description"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -36,6 +37,7 @@ export async function createBoard(prevState: BoardState, formData: FormData): Pr
         };
     }
 
+    // Send POST request to create board
     const result = await authorizedFetch<BoardSummary>("/api/Board", {
         method: "POST",
         body: JSON.stringify(validatedFields.data),
@@ -61,6 +63,7 @@ export async function editBoard(prevState: BoardState, formData: FormData): Prom
         description: formData.get("description"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -69,8 +72,10 @@ export async function editBoard(prevState: BoardState, formData: FormData): Prom
         };
     }
 
+    // Extract validated form data
     const { boardId, name, description } = validatedFields.data;
 
+    // Send PUT request to edit board name/description
     const result = await authorizedFetch<BoardSummary>(
         `/api/Board/${encodeURIComponent(boardId)}`,
         {
@@ -89,6 +94,7 @@ export async function editBoard(prevState: BoardState, formData: FormData): Prom
 }
 
 export default async function deleteBoard(boardId: string) {
+    // Send DELETE request to delete board
     const result = await authorizedFetch(
         `/api/Board/${encodeURIComponent(boardId)}`,
         {

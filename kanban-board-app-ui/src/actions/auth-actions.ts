@@ -26,7 +26,7 @@ export async function signUpUser(
     prevState: SignUpUserState,
     formData: FormData,
 ): Promise<SignUpUserState> {
-    // Extract form data
+    // Parse form data
     const validatedFields = signUpSchema.safeParse({
         email: String(formData.get("email") ?? "").trim(),
         password: String(formData.get("password") ?? "").trim(),
@@ -48,12 +48,13 @@ export async function signUpUser(
         };
     }
 
+    // Extract releveant data
     const { email, password } = validatedFields.data;
 
     let registerResult: Response;
 
+    // Try to send POST request to register user
     try {
-        // Send POST request to register user
         registerResult = await fetch(`${process.env.API_URL}/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -77,8 +78,8 @@ export async function signUpUser(
 
     let loginResult: Response;
 
+    // Try to send POST request to automatically log in user
     try {
-        // Send POST request to automatically log in user
         loginResult = await fetch(`${process.env.API_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -98,18 +99,19 @@ export async function signUpUser(
 }
 
 export async function logInUser(prevState: LoginUserState, formData: FormData) {
-    // Extract form data
+    // Parse form data
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "").trim();
 
+    // Return errors if email or password are missing
     if (!email || !password) {
         return { error: "Email and password are required." };
     }
 
     let loginResult: Response;
 
+    // Try to send POST request to log in user
     try {
-        // Send POST request to log in user
         loginResult = await fetch(`${process.env.API_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
