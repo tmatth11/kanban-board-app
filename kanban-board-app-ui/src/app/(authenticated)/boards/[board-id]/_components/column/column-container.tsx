@@ -45,11 +45,14 @@ export default function ColumnContainer() {
                     const source = event.operation.source;
                     if (!source) return;
 
+                    // Drag event was cancelled
                     if (event.canceled) {
+                        // Reset columns to original state
                         setColumns(snapshot.current);
                         return;
                     }
 
+                    // Task has been moved
                     if (source.type === "item") {
                         commitTaskMove(String(source.id), snapshot.current);
                         return;

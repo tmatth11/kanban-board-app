@@ -26,6 +26,7 @@ export async function createSubtask(
         boardTaskId: formData.get("task-id"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -58,6 +59,7 @@ export async function editSubtask(
         name: formData.get("name"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -66,6 +68,7 @@ export async function editSubtask(
         };
     }
 
+    // Extract relevant form data
     const { subtaskId, name } = validatedFields.data;
 
     // Send PATCH request to modify subtask

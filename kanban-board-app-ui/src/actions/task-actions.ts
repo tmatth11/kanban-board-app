@@ -1,7 +1,7 @@
 "use server";
 
 import { authorizedFetch } from "@/lib/api-client";
-import { toFirstFieldErrors } from "@/lib/helpers";
+import { toFirstFieldErrors, toSubtaskFieldErrors } from "@/lib/helpers";
 import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
 import z from "zod";
 
@@ -45,14 +45,19 @@ export async function createBoardTask(
         subtasks: formData.getAll("subtasks"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
             message: "Please check your input and try again.",
-            fieldErrors: toFirstFieldErrors(validatedFields.error),
+            fieldErrors: {
+                ...toFirstFieldErrors(validatedFields.error),
+                ...toSubtaskFieldErrors(validatedFields.error),
+            },
         };
     }
 
+    // Extract relevant form data
     const { columnId, title, description, subtasks } = validatedFields.data;
 
     // Send POST request to create board task
@@ -88,6 +93,7 @@ export async function editBoardTaskTitle(
         title: formData.get("title"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -96,6 +102,7 @@ export async function editBoardTaskTitle(
         };
     }
 
+    // Extract relevant form data
     const { boardTaskId, title } = validatedFields.data;
 
     // Send PATCH request to edit board task title
@@ -135,6 +142,7 @@ export async function editBoardTaskDescription(
         description: formData.get("description"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -189,6 +197,7 @@ export async function moveBoardTask(
 }
 
 export async function getBoardTask(taskId: string) {
+    // Send GET request to get board task by ID and return result
     return authorizedFetch<BoardTaskDetails>(
         `/api/BoardTask/${encodeURIComponent(taskId)}`,
         {

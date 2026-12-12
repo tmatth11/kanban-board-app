@@ -20,7 +20,7 @@ export default function BoardColumn({
     });
 
     return (
-        <div ref={ref} className={`board-column ${isDragging ? "opacity-60" : ""}`}>
+        <div ref={ref} className={`board-column ${isDragging ? "opacity-60 border-none" : ""}`}>
             {/* Column Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -30,7 +30,7 @@ export default function BoardColumn({
                         aria-label="Drag column"
                         className="cursor-grab touch-none"
                     >
-                        <GripVertical size={16} />
+                        <GripVertical size={24} />
                     </button>
                     <div
                         className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}

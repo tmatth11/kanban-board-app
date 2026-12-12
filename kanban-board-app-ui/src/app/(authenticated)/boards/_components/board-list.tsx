@@ -26,7 +26,7 @@ export default function BoardList({
             </SidebarGroupLabel>
             <SidebarGroupContent>
                 <SidebarMenu>
-                    <ScrollArea className={"pr-4 h-dvh"}>
+                    <ScrollArea className={"h-dvh pr-4"}>
                         {!boards || boards.length === 0 ? (
                             <p>There are no boards to display.</p>
                         ) : (
@@ -34,16 +34,16 @@ export default function BoardList({
                                 <BoardItem key={board.id} board={board} />
                             ))
                         )}
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                className="text-primary! flex items-center gap-2"
+                                render={<Link href="/create-board" />}
+                            >
+                                <SquareDashedKanban />
+                                Create New Board
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
                     </ScrollArea>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            className="flex items-center gap-2 text-primary!"
-                            render={<Link href="/create-board" />}
-                        >
-                            <SquareDashedKanban />
-                            Create New Board
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarGroupContent>
         </SidebarGroup>

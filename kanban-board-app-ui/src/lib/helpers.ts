@@ -14,6 +14,18 @@ export function toFirstFieldErrors<T>(error: z.ZodError<T>): Record<string, stri
     return result;
 }
 
+export function toSubtaskFieldErrors(error: z.ZodError) {
+    const errors: Record<string, string[]> = {};
+
+    for (const issue of error.issues) {
+        if (issue.path[0] === "subtasks" && typeof issue.path[1] === "number") {
+            errors[`subtask-${issue.path[1]}`] ??= [issue.message];
+        }
+    }
+
+    return errors;
+}
+
 // Calculates the position of the moved column
 export function computePosition(items: { position: number }[], index: number) {
     // Index of item to the left of moved item

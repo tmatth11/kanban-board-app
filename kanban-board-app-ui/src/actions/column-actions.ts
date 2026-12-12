@@ -31,6 +31,7 @@ export async function createColumn(
         boardId: formData.get("board-id"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -63,6 +64,7 @@ export async function editColumn(
         color: formData.get("color"),
     });
 
+    // Return validation errors if present
     if (!validatedFields.success) {
         return {
             success: false,
@@ -71,6 +73,7 @@ export async function editColumn(
         };
     }
 
+    // Extract relevant form data
     const { columnId, name, color } = validatedFields.data;
 
     // Send PUT request to modify column
