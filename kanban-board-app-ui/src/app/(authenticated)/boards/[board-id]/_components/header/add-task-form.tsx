@@ -166,29 +166,54 @@ export default function AddTaskForm({
                             {subtasks.length == 0 ? (
                                 <p className="text-sm">No subtasks yet.</p>
                             ) : (
-                                subtasks.map((subtask, index) => (
-                                    <div
-                                        key={index}
-                                        className="mt-2 flex items-center gap-2"
-                                    >
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            onClick={() =>
-                                                handleRemoveSubtask(index)
-                                            }
+                                subtasks.map((subtask, index) => {
+                                    const subtaskError =
+                                        visibleState?.success === false
+                                            ? visibleState.fieldErrors?.[
+                                                `subtask-${index}`
+                                            ]?.[0]
+                                            : undefined;
+
+                                    console.log("subtaskError =", subtaskError);
+
+                                    return (
+                                        <div
+                                            key={index}
+                                            className="mt-2 flex items-center gap-2"
                                         >
-                                            <X className="text-muted-foreground h-3.5 w-3.5" />
-                                        </Button>
-                                        <Input
-                                            name="subtasks"
-                                            id={`subtask-${index}`}
-                                            value={subtask}
-                                            onChange={(e) => handleSubtaskChange(index, e.target.value)}
-                                            required
-                                        />
-                                    </div>
-                                ))
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                onClick={() =>
+                                                    handleRemoveSubtask(index)
+                                                }
+                                            >
+                                                <X className="text-muted-foreground h-3.5 w-3.5" />
+                                            </Button>
+                                            <Input
+                                                name="subtasks"
+                                                id={`subtask-${index}`}
+                                                value={subtask}
+                                                maxLength={75}
+                                                aria-invalid={Boolean(
+                                                    subtaskError,
+                                                )}
+                                                onChange={(e) =>
+                                                    handleSubtaskChange(
+                                                        index,
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                            />
+                                            {subtaskError && (
+                                                <p className="form-error">
+                                                    {subtaskError}
+                                                </p>
+                                            )}
+                                        </div>
+                                    );
+                                })
                             )}
                         </ScrollArea>
                     </FieldGroup>
@@ -199,7 +224,7 @@ export default function AddTaskForm({
                             disabled={isPending}
                             onClick={handleNewSubtask}
                         >
-                            Add new task
+                            Add new subtask
                         </Button>
                     </Field>
                     <Field className="mb-4">

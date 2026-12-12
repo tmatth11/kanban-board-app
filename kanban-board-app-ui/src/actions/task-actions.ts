@@ -1,7 +1,7 @@
 "use server";
 
 import { authorizedFetch } from "@/lib/api-client";
-import { toFirstFieldErrors } from "@/lib/helpers";
+import { toFirstFieldErrors, toSubtaskFieldErrors } from "@/lib/helpers";
 import { BoardTaskDetails, BoardTaskState } from "@/types/board-task";
 import z from "zod";
 
@@ -50,7 +50,10 @@ export async function createBoardTask(
         return {
             success: false,
             message: "Please check your input and try again.",
-            fieldErrors: toFirstFieldErrors(validatedFields.error),
+            fieldErrors: {
+                ...toFirstFieldErrors(validatedFields.error),
+                ...toSubtaskFieldErrors(validatedFields.error),
+            },
         };
     }
 
