@@ -49,10 +49,12 @@ export default function BoardTaskCard({
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger className="flex w-full cursor-pointer flex-col items-start break-all">
                     <p className="font-medium">{task.title}</p>
-                    <p className="text-muted-foreground text-sm">
-                        {task.completedSubtasksCount} of{" "}
-                        {task.totalSubtasksCount} subtasks
-                    </p>
+                    {task.totalSubtasksCount > 0 && (
+                        <p className="text-muted-foreground text-sm">
+                            {task.completedSubtasksCount} of{" "}
+                            {task.totalSubtasksCount} subtasks
+                        </p>
+                    )}
                 </DialogTrigger>
                 <DialogContent className="max-h-3/4 overflow-y-auto sm:max-w-sm">
                     <TaskDetailsDialog
