@@ -84,7 +84,9 @@ export default function TaskDetailsDialog({
                         />
                     ) : (
                         <>
-                            <DialogTitle>{task.title}</DialogTitle>
+                            <DialogTitle
+                                className="break-all"
+                            >{task.title}</DialogTitle>
                             <Button
                                 className="w-fit"
                                 variant="secondary"
@@ -107,7 +109,9 @@ export default function TaskDetailsDialog({
                         />
                     ) : (
                         <>
-                            <DialogDescription>
+                            <DialogDescription
+                                className="break-all"
+                            >
                                 {task.description}
                             </DialogDescription>
                             <Button
