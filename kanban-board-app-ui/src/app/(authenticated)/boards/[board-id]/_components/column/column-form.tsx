@@ -39,6 +39,7 @@ export default function ColumnForm({
     const [wasOpen, setWasOpen] = useState(open);
     const [dismissedState, setDismissedState] = useState<ColumnState>(null);
 
+    // Reset column form state if dialog was closed
     if (open !== wasOpen) {
         setWasOpen(open);
         if (!open) {
@@ -48,6 +49,7 @@ export default function ColumnForm({
         }
     }
 
+    // Ensure that state is reset after dialog has been closed
     const visibleState = state === dismissedState ? null : state;
 
     const handledStateRef = useRef<ColumnState>(null);
