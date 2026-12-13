@@ -1,0 +1,57 @@
+﻿using KanbanBoardAppApi.Data;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using System;
+using System.Collections.Generic;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+
+namespace KanbanBoardAppApi.Tests;
+
+public abstract class IntegrationTestBase : IDisposable
+{
+    protected readonly CustomWebApplicationFactory Factory;
+    protected readonly HttpClient Client;
+
+    protected IntegrationTestBase()
+    {
+        Factory = new CustomWebApplicationFactory();
+        Client = Factory.CreateClient();
+
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        db.Database.EnsureCreated();
+    }
+
+    protected async Task<IdentityUser> AuthenticateAsync(string email = "testuser@example.com", string password = "Password123!")
+    {
+        // Send request to register user
+        var registerResult = await Client.PostAsJsonAsync("/register", new { email, password });
+        registerResult.EnsureSuccessStatusCode();
+
+        // Send request to login user
+        var loginResult = await Client.PostAsJsonAsync("/login", new { email, password });
+        loginResult.EnsureSuccessStatusCode();
+
+        // Extract access token from login result
+        var json = await loginResult.Content.ReadFromJsonAsync<JsonElement>();
+        var accessToken = json.GetProperty("accessToken").GetString();
+
+        // Attach access token to future requests
+        Client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", accessToken);
+
+        // Fetch the created user from the database so tests can assert against the userId
+        using var scope = Factory.Services.CreateScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+
+        return (await userManager.FindByEmailAsync(email))!;
+    }
+
+    public void Dispose()
+    {
+        Client.Dispose();
+        Factory.Dispose();
+    }
+}
