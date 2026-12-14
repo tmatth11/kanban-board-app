@@ -16,10 +16,10 @@ public class AuthControllerTests : IntegrationTestBase
         var originalStamp = user.SecurityStamp;
 
         // Send request to log out
-        var result = await Client.PostAsync("/api/Auth/logout", content: null, cancellationToken);
+        var response = await Client.PostAsync("/api/Auth/logout", content: null, cancellationToken);
 
         // Assert that request to logout returns No Content status code
-        Assert.Equal(HttpStatusCode.NoContent, result.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
         // Get user by ID
         using var scope = Factory.Services.CreateScope();
@@ -36,10 +36,10 @@ public class AuthControllerTests : IntegrationTestBase
     {
         // Send request to log out when user is not authenticated
         var cancellationToken = TestContext.Current.CancellationToken;
-        var result = await Client.PostAsync("/api/Auth/logout", content: null, cancellationToken);
+        var response = await Client.PostAsync("/api/Auth/logout", content: null, cancellationToken);
 
         // Assert that user receives Unauthorized status code
-        Assert.Equal(HttpStatusCode.Unauthorized, result.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -50,13 +50,13 @@ public class AuthControllerTests : IntegrationTestBase
         var expectedUser = await AuthenticateAsync();
 
         // Send request to get current user when user is authenticated
-        var result = await Client.GetAsync("/api/Auth/me", cancellationToken);
+        var response = await Client.GetAsync("/api/Auth/me", cancellationToken);
 
         // Assert that Ok status code has been received
-        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         // Assert that correct user ID has been returned
-        var body = await result.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
         Assert.Equal(expectedUser.Id, body.GetProperty("id").GetString());
     }
 
@@ -65,9 +65,9 @@ public class AuthControllerTests : IntegrationTestBase
     {
         // Send request to get current user when user is not authenticated
         var cancellationToken = TestContext.Current.CancellationToken;
-        var result = await Client.GetAsync("/api/Auth/me", cancellationToken);
+        var response = await Client.GetAsync("/api/Auth/me", cancellationToken);
 
         // Assert that user receives Unauthorized status code
-        Assert.Equal(HttpStatusCode.Unauthorized, result.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

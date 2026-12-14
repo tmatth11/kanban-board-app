@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KanbanBoardAppApi.Tests;
 
@@ -24,6 +25,11 @@ public abstract class IntegrationTestBase : IDisposable
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         db.Database.EnsureCreated();
     }
+
+    protected static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     protected async Task<IdentityUser> AuthenticateAsync(string email = "testuser@example.com", string password = "Password123!")
     {
@@ -70,6 +76,53 @@ public abstract class IntegrationTestBase : IDisposable
         await db.SaveChangesAsync(cancellationToken);
 
         return board;
+    }
+
+    protected async Task<Column> SeedColumnAsync(Guid boardId, string name = "Test Column", ColumnColor columnColor = ColumnColor.Gray, double position = 1000.0)
+    {
+        // Set up database
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // Create new column
+        var column = new Column
+        {
+            BoardId = boardId,
+            Name = name,
+            Color = columnColor,
+            Position = position
+        };
+
+        // Add column to database
+        db.Columns.Add(column);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return column;
+    }
+    
+    protected async Task<BoardTask> SeedBoardTaskAsync(Guid columnId, string title = "Test Task", string description = "Test Description", double position = 1000.0, List<Subtask>? subtasks = null)
+    {
+        // Set up database
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // Create new board task
+        var boardTask = new BoardTask
+        {
+            ColumnId = columnId,
+            Title = title,
+            Description = description,
+            Position = position,
+            Subtasks = subtasks ?? []
+        };
+
+        // Add board task to database
+        db.BoardTasks.Add(boardTask);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return boardTask;
     }
 
     public void Dispose()
