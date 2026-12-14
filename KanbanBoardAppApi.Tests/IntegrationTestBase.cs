@@ -1,4 +1,5 @@
 ﻿using KanbanBoardAppApi.Data;
+using KanbanBoardAppApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -47,6 +48,28 @@ public abstract class IntegrationTestBase : IDisposable
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
         return (await userManager.FindByEmailAsync(email))!;
+    }
+
+    protected async Task<Board> SeedBoardAsync(string userId, string name = "Test Board", string? description = "Test Description")
+    {
+        // Set up database
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // Create new board
+        var board = new Board
+        {
+            UserId = userId,
+            Name = name,
+            Description = description
+        };
+
+        // Add board to database
+        db.Boards.Add(board);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return board;
     }
 
     public void Dispose()
