@@ -17,7 +17,7 @@ public class BoardController(ApplicationDbContext db) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<BoardListResponse>> GetBoards()
     {
-        // Restrict user from getting less than 1 board or more than 50 boards
+        // Get current user ID
         var userId = User.GetUserId();
 
         // Get boards belonging to current user
