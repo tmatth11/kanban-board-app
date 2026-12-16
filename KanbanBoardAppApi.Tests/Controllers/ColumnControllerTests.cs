@@ -67,6 +67,19 @@ public class ColumnControllerTests : IntegrationTestBase
         };
 
         Assert.Equivalent(expectedColumn, savedColumn);
+
+        // Prepare expected response to compare actual response to
+        var expectedResponse = new ColumnResponse
+        (
+            savedColumn.Id,
+            "Column Name",
+            ColumnColor.Blue,
+            1000.0,
+            []
+        );
+
+        // Verify expected response is equivalent to actual response
+        Assert.Equivalent(expectedResponse, result);
     }
 
     [Fact]

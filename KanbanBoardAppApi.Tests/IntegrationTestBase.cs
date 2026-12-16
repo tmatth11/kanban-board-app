@@ -125,6 +125,29 @@ public abstract class IntegrationTestBase : IDisposable
         return boardTask;
     }
 
+    protected async Task<Subtask> SeedSubtaskAsync(Guid boardTaskId, string name = "Test Subtask", bool isCompleted = false, double position = 1000.0)
+    {
+        // Set up database
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        // Create new subtask
+        var subtask = new Subtask
+        {
+            BoardTaskId = boardTaskId,
+            Name = name,
+            IsCompleted = isCompleted,
+            Position = position
+        };
+
+        // Add subtask to database
+        db.Subtasks.Add(subtask);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return subtask;
+    }
+
     public void Dispose()
     {
         Client.Dispose();
