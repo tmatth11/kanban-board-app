@@ -115,8 +115,26 @@ public class BoardTaskControllerTests : IntegrationTestBase
         // Verify new board task in database does not returned null
         Assert.NotNull(savedTask);
 
-        // Prepare expected response to compare actual response to
+        // Verify saved task has same properties as task sent in request
         var orderedSubtasks = savedTask.Subtasks.OrderBy(s => s.Position).ToList();
+        var expectedTask = new BoardTask
+        {
+            Id = savedTask.Id,
+            ColumnId = column.Id,
+            Title = "Cool task title",
+            Description = "Cool task description",
+            Position = 1000.0,
+            CreatedAt = savedTask.CreatedAt,
+            Subtasks = 
+            [
+                new Subtask { Id = orderedSubtasks[0].Id, BoardTaskId = savedTask.Id, BoardTask = savedTask, Name = "Subtask 1", IsCompleted = false, Position = 1000.0, CreatedAt = orderedSubtasks[0].CreatedAt },          
+                new Subtask { Id = orderedSubtasks[1].Id, BoardTaskId = savedTask.Id, BoardTask = savedTask, Name = "Subtask 2", IsCompleted = false, Position = 2000.0, CreatedAt = orderedSubtasks[1].CreatedAt },          
+            ]
+        };
+
+        Assert.Equivalent(expectedTask, savedTask);
+
+        // Prepare expected response to compare actual response to
         var expectedResponse = new BoardTaskDetailResponse(
             savedTask.Id,
             column.Id,
@@ -460,7 +478,7 @@ public class BoardTaskControllerTests : IntegrationTestBase
         var column = await SeedColumnAsync(board.Id);
         var boardTask = await SeedBoardTaskAsync(column.Id);
 
-        // Send request to delete column
+        // Send request to delete board task
         var response = await Client.DeleteAsync($"/api/BoardTask/{boardTask.Id}", cancellationToken);
 
         // Verify NoContent status code has been returned
