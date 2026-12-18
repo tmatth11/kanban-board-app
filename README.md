@@ -4,6 +4,8 @@ This is a full-stack web application that allows users to create kanban boards. 
 
 <img src="cover-photo.png" alt="Header image" width="500" height="500">
 
+You can try it [here](https://kanban-board-app-ui.vercel.app/).
+
 ## Features
 
 - **Drag and Drop Interface**: Users can drag their tasks across different columns on their boards.
