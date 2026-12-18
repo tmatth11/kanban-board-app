@@ -34,7 +34,6 @@ jobs:
             - name: Setup pnpm and Node.js
               uses: pnpm/setup@v3
               with:
-                version: 12
                 runtime: node@24
                 working-directory: ./kanban-board-app-ui
                 cache: true
