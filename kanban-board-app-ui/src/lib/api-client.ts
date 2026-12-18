@@ -67,7 +67,7 @@ export async function authorizedFetch<T>(
     let response: Response;
 
     try {
-        response = await fetch(`${process.env.API_URL}${path}`, {
+        response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
             ...init,
             headers: {
                 "Content-Type": "application/json",

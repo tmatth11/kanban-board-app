@@ -55,7 +55,7 @@ export async function signUpUser(
 
     // Try to send POST request to register user
     try {
-        registerResult = await fetch(`${process.env.API_URL}/register`, {
+        registerResult = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),
@@ -80,7 +80,7 @@ export async function signUpUser(
 
     // Try to send POST request to automatically log in user
     try {
-        loginResult = await fetch(`${process.env.API_URL}/login`, {
+        loginResult = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),
@@ -112,7 +112,7 @@ export async function logInUser(prevState: LoginUserState, formData: FormData) {
 
     // Try to send POST request to log in user
     try {
-        loginResult = await fetch(`${process.env.API_URL}/login`, {
+        loginResult = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/login`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),
@@ -147,7 +147,7 @@ export async function logOutUser() {
     // Call log out endpoint if access token is present
     if (accessToken) {
         try {
-            await fetch(`${process.env.API_URL}/api/Auth/logout`, {
+            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Auth/logout`, {
                 method: "POST",
                 headers: {
                     Authorization: `Bearer ${accessToken}`,

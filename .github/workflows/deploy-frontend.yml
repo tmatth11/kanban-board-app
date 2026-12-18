@@ -1,0 +1,52 @@
+name: Deploy frontend to Vercel
+on:
+    push:
+        branches:
+            main
+        paths:
+            - 'kanban-board-app-ui/**'
+            - '.github/workflows/deploy-frontend.yml'
+    workflow_run:
+        workflows: ["Deploy backend to MonsterASP.NET"]
+        types:
+            - completed
+
+concurrency:
+  group: vercel-production-deploy
+  cancel-in-progress: true
+
+jobs:
+    deploy_vercel:
+        if: ${{ github.event_name == 'push' || github.event.workflow_run.conclusion == 'success' }}
+        runs-on: ubuntu-latest
+        
+        defaults:
+            run:
+                working-directory: ./kanban-board-app-ui
+            
+        env:
+            VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+            VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        
+        steps:
+            - uses: actions/checkout@v7
+        
+            - name: Setup pnpm and Node.js
+              uses: pnpm/setup@v3
+              with:
+                version: 12
+                runtime: node@24
+                working-directory: ./kanban-board-app-ui
+                cache: true
+            
+            - name: Install Vercel CLI
+              run: pnpm add -g vercel@latest
+
+            - name: Pull Vercel Environment Information
+              run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+            - name: Build Project Artifacts
+              run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+            - name: Deploy Project Artifacts to Vercel
+              run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
