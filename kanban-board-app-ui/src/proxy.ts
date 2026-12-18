@@ -16,7 +16,7 @@ async function refreshTokens(
     refreshToken: string,
 ): Promise<RefreshResult | null> {
     try {
-        const res = await fetch(`${process.env.API_URL}/refresh`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/refresh`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ refreshToken }),
