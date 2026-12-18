@@ -1,0 +1,52 @@
+name: Deploy backend to MonsterASP.NET
+on:
+    push:
+        branches:
+            main
+        paths:
+            - 'KanbanBoardAppApi/**'
+            - '.github/workflows/deploy-backend.yml'
+
+jobs:
+  build_and_deploy:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        working-directory: ./KanbanBoardAppApi
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Install dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Publish
+        run: dotnet publish --configuration Release --output ./publish --runtime win-x86
+
+      - name: Test with .NET
+        run: dotnet test
+
+      - name: Install EF Core CLI
+        run: dotnet tool install --global dotnet-ef
+
+      - name: Apply Database Migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: dotnet ef database update --no-build --configuration Release --connection "$env:DATABASE_URL"
+
+      - name: Deploy to MonsterASP.NET via WebDeploy
+        uses: rasmusbuchholdt/simply-web-deploy@2.1.0
+        with:
+          website-name: ${{ secrets.WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.SERVER_USERNAME }}
+          server-password: ${{ secrets.SERVER_PASSWORD }}
