@@ -36,7 +36,7 @@ export default function BoardList({
                         )}
                         <SidebarMenuItem>
                             <SidebarMenuButton
-                                className="text-primary! flex items-center gap-2"
+                                className="text-blue-500! flex items-center gap-2"
                                 render={<Link href="/create-board" />}
                             >
                                 <SquareDashedKanban />
