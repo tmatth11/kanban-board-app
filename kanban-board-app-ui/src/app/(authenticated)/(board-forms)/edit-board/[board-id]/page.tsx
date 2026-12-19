@@ -1,37 +1,22 @@
-import { Metadata } from "next";
 import BoardFormView from "../../_components/board-form-view";
-import z from "zod";
-import { notFound } from "next/navigation";
 import { getBoard } from "@/lib/queries/board";
+import { BoardPageProps } from "@/types/board";
 
 export const instant = false;
 
-export const metadata: Metadata = {
-    title: "Edit Board",
-    description: "Fill out the form below to edit your board.",
-};
+export async function generateMetadata({ params }: BoardPageProps) {
+    const boardResult = await getBoard(params);
 
-const IdParamSchema = z.coerce.string().pipe(z.uuid());
+    return {
+        title: `Edit ${boardResult.data.name}`,
+        description: `Fill out the form below to edit ${boardResult.data.name}`,
+    };
+};
 
 export default async function EditBoardPage({
     params,
-}: {
-    params: Promise<{
-        "board-id": string;
-    }>;
-}) {
-    const resolvedParams = await params;
-    const result = IdParamSchema.safeParse(resolvedParams["board-id"]);
-    if (!result.success) {
-        notFound();
-    }
-
-    const boardId = result.data;
-    const boardResult = await getBoard(boardId);
-
-    if (!boardResult.success) {
-        notFound();
-    }
+}: BoardPageProps) {
+    const boardResult = await getBoard(params);
 
     return (
         <>
