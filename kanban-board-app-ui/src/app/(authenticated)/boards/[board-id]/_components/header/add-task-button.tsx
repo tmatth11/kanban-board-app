@@ -17,7 +17,9 @@ export default function AddTaskButton() {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
                 render={
-                    <Button size="lg">
+                    <Button size="lg"
+                        aria-label="Add new task"
+                    >
                         <Plus size="60" />
                         <span className="hidden md:block">Add New Task</span>
                     </Button>
