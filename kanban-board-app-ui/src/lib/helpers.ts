@@ -45,3 +45,15 @@ export function computePosition(items: { position: number }[], index: number) {
     // There are items before and after the moved item
     return (prev + after) / 2;
 }
+
+export const getDeploymentURL = () => {
+    if (process.env.VERCEL_ENV === "production") {
+        return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "kanban-board-app-ui.vercel.app"}`;
+    }
+
+    if (process.env.VERCEL_URL) {
+        return `https://${process.env.VERCEL_URL}`;
+    }
+
+    return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+};

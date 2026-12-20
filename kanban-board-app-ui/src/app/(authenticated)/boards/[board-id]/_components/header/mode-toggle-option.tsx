@@ -11,7 +11,7 @@ export default function ModeToggleOption() {
             className={"cursor-pointer"}
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         >
-            Toggle Theme
+            Toggle theme
         </DropdownMenuItem>
     );
 }

@@ -7,7 +7,7 @@ export default function Hero() {
             <div className="flex flex-col items-center gap-4 text-center">
                 <div className="max-w-md">
                     <h1 className="mb-4 text-4xl font-bold md:text-5xl">
-                        Visually <span className="text-primary">organize</span>{" "}
+                        Visually <span className="text-blue-500">organize</span>{" "}
                         all your tasks
                     </h1>
                     <p className="text-muted-foreground">

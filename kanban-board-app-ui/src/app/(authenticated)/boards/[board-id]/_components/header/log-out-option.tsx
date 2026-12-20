@@ -19,7 +19,7 @@ export default function LogOutOption() {
             disabled={isPending}
             className={"cursor-pointer"}
         >
-            {isPending ? "Logging Out..." : "Log Out"}
+            {isPending ? "Logging out..." : "Log out"}
         </DropdownMenuItem>
     );
 }

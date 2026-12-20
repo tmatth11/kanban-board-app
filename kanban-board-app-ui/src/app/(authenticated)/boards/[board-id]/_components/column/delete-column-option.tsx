@@ -23,7 +23,7 @@ export default function LogOutOption({ columnId }: { columnId: string }) {
             disabled={isPending}
             className={"cursor-pointer"}
         >
-            {isPending ? "Deleting column..." : "Delete column"}
+            {isPending ? "Deleting..." : "Delete"}
         </DropdownMenuItem>
     );
 }

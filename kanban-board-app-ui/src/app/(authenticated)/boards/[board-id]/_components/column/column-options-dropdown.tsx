@@ -42,7 +42,7 @@ export default function ColumnOptionsDropdown({ column }: { column: Column }) {
                             className="cursor-pointer"
                             onClick={() => setEditOpen(true)}
                         >
-                            Edit column
+                            Edit
                         </DropdownMenuItem>
                         <DeleteColumnOption columnId={column.id} />
                     </DropdownMenuGroup>

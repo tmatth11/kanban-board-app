@@ -21,3 +21,9 @@ export interface BoardDetails {
     createdAt: string;
     columns: Column[];
 }
+
+export interface BoardPageProps {
+    params: Promise<{
+        "board-id": string;
+    }>;
+}
