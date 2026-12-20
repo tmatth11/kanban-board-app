@@ -16,35 +16,40 @@ export default function BoardColumn({
         id: column.id,
         index,
         type: "column",
-        accept: ["column", "item"]
+        accept: ["column", "item"],
     });
 
     return (
-        <div ref={ref} className={`board-column ${isDragging ? "opacity-60 border-none" : ""}`}>
+        <div
+            ref={ref}
+            className={`board-column ${isDragging ? "border-none opacity-60" : ""}`}
+        >
             {/* Column Header */}
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                    <button
-                        ref={handleRef}
-                        type="button"
-                        aria-label="Drag column"
-                        className="cursor-grab touch-none"
-                    >
-                        <GripVertical size={24} />
-                    </button>
+            <div className="flex items-center gap-2">
+                <button
+                    ref={handleRef}
+                    type="button"
+                    aria-label="Drag column"
+                    className="flex min-w-0 flex-1 cursor-grab touch-none items-center gap-2 text-left"
+                >
+                    <GripVertical size={24} className="shrink-0" />
                     <div
-                        className={`bg-${colorMap[column.color]} h-4 w-4 rounded-full`}
+                        className={`bg-${colorMap[column.color]} h-4 w-4 shrink-0 rounded-full`}
                     ></div>
-                    <p className="text-muted-foreground">
+                    <p className="text-muted-foreground truncate">
                         {column.name} ({column.boardTasks.length})
                     </p>
-                </div>
+                </button>
                 <ColumnOptionsDropdown column={column} />
             </div>
             {/* Task list */}
-            <div className="flex flex-col items-center gap-2 mt-4 p-2">
+            <div className="mt-4 flex flex-col items-center gap-2 p-2">
                 {column.boardTasks.map((task, taskIndex) => (
-                    <BoardTaskCard key={task.id} task={task} index={taskIndex} />
+                    <BoardTaskCard
+                        key={task.id}
+                        task={task}
+                        index={taskIndex}
+                    />
                 ))}
             </div>
         </div>
